@@ -1,9 +1,21 @@
-const CACHE_NAME = 'ml-viewer-v9';
+const CACHE_NAME = 'ml-viewer-v12';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './i18n/it.js',
+  './i18n/en.js',
+  './i18n/ja.js',
+  './i18n/zh-Hans.js',
+  './i18n/zh-Hant.js',
+  './favicon-viewer-2026.png',
+  './images/autobit-card.png',
+  './images/immobit-card.png',
+  './images/scentweave-card.png',
+  './icons/autobit.png',
+  './icons/immobit.png',
+  './icons/scentweave.png',
   './icons/viewer_192_2026.png',
   './icons/viewer_2026.png',
   'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap',
@@ -27,7 +39,7 @@ self.addEventListener('activate', event => {
       .then(keys =>
         Promise.all(
           keys
-            .filter(key => key !== CACHE_NAME)
+            .filter(key => key.startsWith('ml-viewer-') && key !== CACHE_NAME)
             .map(key => caches.delete(key))
         )
       )

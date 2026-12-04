@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Memmola Labs Viewer</title>
 
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-viewer-2026.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-viewer-2026.png">
 
   
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<link rel="manifest" href="manifest.json?v=9">
+<link rel="manifest" href="./manifest.json">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -1767,6 +1767,79 @@ body.viewer-presentation-open #dropZone{display:none!important}
   .dashboard-stat-grid{grid-template-columns:1fr}
 }
 
+
+/* Language selector, native and keyboard-accessible */
+.viewer-lang-select{max-width:145px;min-width:100px;border:1px solid #D6DFEC;border-radius:10px;padding:7px 9px;background:#fff;color:#10213A;font:600 12px 'DM Sans',system-ui,sans-serif;cursor:pointer;}
+.viewer-lang-select:focus-visible{outline:2px solid #2F7BFF;outline-offset:2px;}
+@media(max-width:600px){.viewer-lang-select{max-width:108px;min-width:85px;padding:5px;font-size:11px;}}
+
+/* Viewer multilingual: separate presentation actions from section tabs.
+   Prevent CJK text from wrapping one character per line. */
+#presentation .top-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-areas: "identity actions" "tabs tabs";
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px clamp(12px, 2vw, 38px);
+}
+#presentation .top-bar > div:first-child {
+  grid-area: identity;
+  min-width: 0;
+}
+#presentation .tb-brand { flex-shrink: 0; white-space: nowrap; }
+#presentation .tb-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-left: 0;
+}
+#presentation .top-bar > div:last-child {
+  grid-area: actions;
+  min-width: 0;
+  justify-self: end;
+  max-width: 100%;
+}
+#presentation .top-bar > div:last-child > *,
+#presentation .top-bar .viewer-tools > * {
+  flex-shrink: 0;
+}
+#presentation .top-bar .tb-close,
+#presentation .top-bar .viewer-tool-btn {
+  white-space: nowrap;
+}
+#presentation .tb-nav {
+  grid-area: tabs;
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: thin;
+}
+#presentation .tb-nav .nav-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+#presentation .nav-btn, #presentation .tb-close {
+  padding: 7px 12px;
+}
+@media (max-width: 900px) {
+  #presentation .top-bar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "identity" "actions" "tabs";
+    gap: 5px;
+  }
+  #presentation .top-bar > div:last-child {
+    justify-self: stretch;
+    overflow-x: auto;
+    padding: 2px 0 4px;
+    scrollbar-width: thin;
+  }
+  #presentation .tb-name { display: block; }
+}
+
 </style>
 </head>
 <body>
@@ -1787,8 +1860,7 @@ body.viewer-presentation-open #dropZone{display:none!important}
 
 <div class="profile-gate" id="profileGate">
   <div class="profile-gate-lang" aria-label="Language">
-    <button class="lang-btn" data-lang="it" type="button">IT</button>
-    <button class="lang-btn" data-lang="en" type="button">EN</button>
+    <select class="viewer-lang-select" aria-label="Language"><option value="it">Italiano</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option></select>
   </div>
   <div class="profile-gate-inner">
     <div class="profile-brand">
@@ -1999,8 +2071,7 @@ body.viewer-presentation-open #dropZone{display:none!important}
 
 
 <div class="lang-switch" id="homeLangSwitch">
-  <button class="lang-btn" data-lang="it" type="button">IT</button>
-  <button class="lang-btn" data-lang="en" type="button">EN</button>
+  <select class="viewer-lang-select" aria-label="Language"><option value="it">Italiano</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option></select>
 </div>
 
 <div id="dropZone">
@@ -2037,7 +2108,7 @@ body.viewer-presentation-open #dropZone{display:none!important}
     <div class="viewer-home-header">
       <div>
         <div class="viewer-home-kicker">MEMMOLA LABS VIEWER</div>
-        <h1>Panoramica</h1>
+        <h1 id="dashboardViewTitle">Panoramica</h1>
       </div>
       <div class="viewer-home-search">
         <span>⌕</span>
@@ -2319,8 +2390,7 @@ body.viewer-presentation-open #dropZone{display:none!important}
     <div class="tb-nav" id="tabNav"></div>
     <div style="display:flex;align-items:center;gap:8px">
       <div class="lang-switch top-lang-switch" id="topLangSwitch">
-        <button class="lang-btn" data-lang="it" type="button">IT</button>
-        <button class="lang-btn" data-lang="en" type="button">EN</button>
+        <select class="viewer-lang-select" aria-label="Language"><option value="it">Italiano</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option></select>
       </div>
       <button class="tb-close" id="newBtn" style="color:var(--gold);border-color:rgba(201,168,76,0.3)">+ <span data-i18n="addEvaluation">Aggiungi valutazione</span></button>
       <button class="tb-close" id="closeBtn">✕ <span data-i18n="close">Chiudi</span></button>
@@ -2339,7 +2409,12 @@ body.viewer-presentation-open #dropZone{display:none!important}
   <div class="photo-lightbox-hint" data-i18n="photoHint">ESC per chiudere · Frecce per navigare</div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<script src="./i18n/it.js"></script>
+<script src="./i18n/en.js"></script>
+<script src="./i18n/ja.js"></script>
+<script src="./i18n/zh-Hans.js"></script>
+<script src="./i18n/zh-Hant.js"></script>
 <script>
 
 /* =========================================================
@@ -2538,10 +2613,10 @@ function formatLastAccessLabel(iso){
   if(!iso) return '—';
   const d=new Date(iso); const now=new Date();
   const sameDay=d.toDateString()===now.toDateString();
-  if(sameDay) return 'Oggi';
+  if(sameDay) return trText('Oggi');
   const yesterday=new Date(); yesterday.setDate(now.getDate()-1);
-  if(d.toDateString()===yesterday.toDateString()) return 'Ieri';
-  return d.toLocaleDateString();
+  if(d.toDateString()===yesterday.toDateString()) return trText('Ieri');
+  return d.toLocaleDateString(localeCode());
 }
 function countPossibleComparisons(records){
   const byApp={autobit:0,immobit:0,scentweave:0};
@@ -2575,12 +2650,12 @@ async function renderProfileGate(){
     card.className='profile-card';
     card.innerHTML=`${avatarMarkup(p,'profile-card-avatar')}
       <div class="profile-card-name">${escapeProfileHtml(p.name)}</div>
-      <div class="profile-card-lock">🔒 PIN locale</div>`;
+      <div class="profile-card-lock">${escapeHtml(trText("🔒 PIN locale"))}</div>`;
     card.onclick=()=>requestUnlock(p.id);
     list.appendChild(card);
   });
   if(!profiles.length){
-    list.innerHTML='<div style="color:#8493A5;font-size:14px;padding:24px">Nessun profilo ancora creato.</div>';
+    list.innerHTML=localizeMarkupLiteral('<div style="color:#8493A5;font-size:14px;padding:24px">Nessun profilo ancora creato.</div>');
   }
 }
 async function renderProfileManager(){
@@ -2593,13 +2668,13 @@ async function renderProfileManager(){
     row.className='profile-manager-item';
     row.innerHTML=`<div class="profile-manager-main">
       ${avatarMarkup(p,'profile-manager-avatar')}
-      <div><div class="profile-manager-name">${escapeProfileHtml(p.name)}${activeProfile?.id===p.id?' · attivo':''}</div>
-      <div class="profile-manager-meta">${files.length} file archiviati · creato ${new Date(p.createdAt).toLocaleDateString()}${p.lastAccessAt?` · ultimo accesso ${formatLastAccessLabel(p.lastAccessAt)}`:''}</div></div>
+      <div><div class="profile-manager-name">${escapeProfileHtml(p.name)}${activeProfile?.id===p.id?' · '+trText('attivo'):''}</div>
+      <div class="profile-manager-meta">${files.length} ${trText('file archiviati')} · ${trText('creato')} ${new Date(p.createdAt).toLocaleDateString(localeCode())}${p.lastAccessAt?` · ${trText('ultimo accesso')} ${formatLastAccessLabel(p.lastAccessAt)}`:''}</div></div>
       </div>
       <div class="profile-manager-actions">
-        <button class="ml-btn" data-avatar="${p.id}">Avatar</button>
-        ${activeProfile?.id!==p.id?`<button class="ml-btn" data-switch="${p.id}">Apri</button>`:''}
-        <button class="ml-btn danger" data-delete="${p.id}">Elimina</button>
+        <button class="ml-btn" data-avatar="${p.id}">${escapeHtml(trText("Avatar"))}</button>
+        ${activeProfile?.id!==p.id?`<button class="ml-btn" data-switch="${p.id}">${escapeHtml(trText("Apri"))}</button>`:''}
+        <button class="ml-btn danger" data-delete="${p.id}">${escapeHtml(trText("Elimina"))}</button>
       </div>`;
     wrap.appendChild(row);
   }
@@ -2656,7 +2731,7 @@ async function activateProfile(profile,key){
 function requestUnlock(profileId){
   pendingUnlockProfileId=profileId;
   getProfile(profileId).then(p=>{
-    document.getElementById('unlockProfileTitle').textContent='Sblocca ' + (p?.name||'profilo');
+    document.getElementById('unlockProfileTitle').textContent=trText('Sblocca')+' '+(p?.name||trText('profilo'));
     document.getElementById('unlockProfilePin').value='';
     document.getElementById('unlockProfileError').classList.remove('show');
     openModal('unlockProfileModal');
@@ -2671,7 +2746,7 @@ async function unlockPendingProfile(){
   const err=document.getElementById('unlockProfileError');
   if(!result.ok){
     failedUnlocks++;
-    err.textContent=failedUnlocks>=3?'PIN errato. Attendi qualche secondo prima di riprovare.':'PIN errato.';
+    err.textContent=trText(failedUnlocks>=3?'PIN errato. Attendi qualche secondo prima di riprovare.':'PIN errato.');
     err.classList.add('show');
     if(failedUnlocks>=3){
       document.getElementById('unlockProfileBtn').disabled=true;
@@ -2697,7 +2772,7 @@ async function requestAvatarChange(profileId){
   }
 
   pendingAvatarAuthProfileId=profileId;
-  document.getElementById('avatarAuthTitle').textContent='Modifica avatar di ' + p.name;
+  document.getElementById('avatarAuthTitle').textContent=trText('Modifica avatar di')+' '+p.name;
   document.getElementById('avatarAuthPin').value='';
   document.getElementById('avatarAuthError').classList.remove('show');
   openModal('avatarAuthModal');
@@ -2713,7 +2788,7 @@ async function confirmAvatarAuthorization(){
   const err=document.getElementById('avatarAuthError');
 
   if(!result.ok){
-    err.textContent='PIN errato. Avatar non modificabile.';
+    err.textContent=trText('PIN errato. Avatar non modificabile.');
     err.classList.add('show');
     return;
   }
@@ -2730,9 +2805,9 @@ async function createProfileUi(){
   const pin2=document.getElementById('newProfilePin2').value;
   const err=document.getElementById('createProfileError');
   err.classList.remove('show');
-  if(!name){err.textContent='Inserisci un nome per il profilo.';err.classList.add('show');return;}
-  if(pin.length<4){err.textContent='Il PIN deve contenere almeno 4 caratteri.';err.classList.add('show');return;}
-  if(pin!==pin2){err.textContent='I due PIN non coincidono.';err.classList.add('show');return;}
+  if(!name){err.textContent=trText('Inserisci un nome per il profilo.');err.classList.add('show');return;}
+  if(pin.length<4){err.textContent=trText('Il PIN deve contenere almeno 4 caratteri.');err.classList.add('show');return;}
+  if(pin!==pin2){err.textContent=trText('I due PIN non coincidono.');err.classList.add('show');return;}
   const salt=randomBytes(16);
   const key=await deriveProfileKey(pin,salt);
   const pinCheck=await makePinCheck(key);
@@ -2756,7 +2831,7 @@ async function requestDeleteProfile(id){
   if(!p)return;
 
   pendingDeleteProfileId=id;
-  document.getElementById('deleteProfileTitle').textContent='Elimina ' + p.name;
+  document.getElementById('deleteProfileTitle').textContent=trText('Elimina')+' '+p.name;
   document.getElementById('deleteProfilePin').value='';
   document.getElementById('deleteProfileError').classList.remove('show');
 
@@ -2773,7 +2848,7 @@ async function confirmDeleteProfile(){
   const err=document.getElementById('deleteProfileError');
 
   if(!result.ok){
-    err.textContent='PIN errato. Il profilo non è stato eliminato.';
+    err.textContent=trText('PIN errato. Il profilo non è stato eliminato.');
     err.classList.add('show');
     return;
   }
@@ -2852,7 +2927,7 @@ async function exportViewerBackup(){
 }
 async function importProfileFile(file){
   const payload=JSON.parse(await file.text());
-  if(payload?.format!=='memmola-viewer-profile'||!payload.profile||!Array.isArray(payload.files))throw new Error('Backup profilo non valido.');
+  if(payload?.format!=='memmola-viewer-profile'||!payload.profile||!Array.isArray(payload.files))throw new Error(trText('Backup profilo non valido.'));
   let p=payload.profile;
   if(await getProfile(p.id)){
     const oldId=p.id;
@@ -2862,12 +2937,12 @@ async function importProfileFile(file){
   await putProfile(p);
   for(const rec of payload.files)await putStoredFile({...rec,profileId:p.id});
   await renderProfileGate();
-  alert('Profilo importato. Aprilo e inserisci il suo PIN.');
+  alert(trText('Profilo importato. Aprilo e inserisci il suo PIN.'));
 }
 async function importViewerBackupFile(file){
   const payload=JSON.parse(await file.text());
-  if(payload?.format!=='memmola-viewer-backup'||!Array.isArray(payload.profiles)||!Array.isArray(payload.files))throw new Error('Backup Viewer non valido.');
-  if(!confirm('Il ripristino aggiungerà i profili del backup a quelli presenti. Continuare?'))return;
+  if(payload?.format!=='memmola-viewer-backup'||!Array.isArray(payload.profiles)||!Array.isArray(payload.files))throw new Error(trText('Backup Viewer non valido.'));
+  if(!confirm(trText('Il ripristino aggiungerà i profili del backup a quelli presenti. Continuare?')))return;
   const idMap=new Map();
   for(const original of payload.profiles){
     let p={...original};
@@ -2886,12 +2961,12 @@ async function importViewerBackupFile(file){
     await putStoredFile(rec);
   }
   await renderProfileGate();
-  alert('Backup Viewer ripristinato.');
+  alert(trText('Backup Viewer ripristinato.'));
 }
 
 async function initProfileSystem(){
   if(!window.indexedDB||!window.crypto?.subtle){
-    alert('Questo browser non supporta le funzioni di sicurezza locali richieste dal Viewer.');
+    alert(trText('Questo browser non supporta le funzioni di sicurezza locali richieste dal Viewer.'));
     return;
   }
   mlDb=await openMlDb();
@@ -2945,7 +3020,7 @@ document.getElementById('profileAvatarInput').onchange=async e=>{
     }
   }catch(err){
     console.error(err);
-    alert("Impossibile salvare l'avatar selezionato.");
+    alert(trText("Impossibile salvare l'avatar selezionato."));
   }finally{
     pendingAvatarProfileId=null;
     pendingAvatarAuthProfileId=null;
@@ -2955,120 +3030,98 @@ document.getElementById('restoreViewerBtn').onclick=()=>document.getElementById(
 document.getElementById('managerRestoreViewerBtn').onclick=()=>document.getElementById('viewerBackupInput').click();
 document.getElementById('profileImportInput').onchange=async e=>{
   const f=e.target.files?.[0];e.target.value='';if(!f)return;
-  try{await importProfileFile(f)}catch(err){alert(err.message||'Importazione non riuscita.')}
+  try{await importProfileFile(f)}catch(err){alert(err.message||trText('Importazione non riuscita.'))}
 };
 document.getElementById('viewerBackupInput').onchange=async e=>{
   const f=e.target.files?.[0];e.target.value='';if(!f)return;
-  try{await importViewerBackupFile(f)}catch(err){alert(err.message||'Ripristino non riuscito.')}
+  try{await importViewerBackupFile(f)}catch(err){alert(err.message||trText('Ripristino non riuscito.'))}
 };
 
 
-const I18N = {
-  it: {
-    gateBrandSub:'Locale · Offline · Multi-profilo',
-    gateTitle:'Chi sta usando Viewer?',
-    gateSub:"Ogni profilo mantiene separati file e dati. Il PIN protegge l'accesso locale e i backup permettono di trasferire tutto su un altro computer.",
-    gateNewProfile:'+ Nuovo profilo',
-    gateImportProfile:'Importa profilo',
-    gateRestoreBackup:'Ripristina backup Viewer',
-    gateHowItWorks:'ⓘ Come funziona',
-    installDesktop:'Installa Viewer sul desktop',
-    viewerSubtitle:'Visualizzatore valutazioni', dropTitle:'Trascina il file o carica demo',
-    dropSub:'Trascina un file .immobit, .autobit o .scentweave per visualizzare<br>il contenuto in modalità presentazione professionale.',
-    loadFile:'Carica file', demoImmo:'Demo ImmoBit', demoAuto:'Demo AutoBit', demoScent:'Demo ScentWeave', dropHint:'Supporta file esportati da ImmoBit, AutoBit e ScentWeave', installApp:'Installa come app',
-    infoDesktopTitle:'Presentazione desktop', infoDesktopText:"Apri il file esportato dall'app e mostra la valutazione in una schermata professionale, leggibile e interattiva.",
-    infoLocalTitle:'Dati sempre locali', infoLocalText:'Il file viene letto dal browser sul tuo dispositivo. Non viene caricato, copiato o inviato ai server Memmola Labs.',
-    infoOfflineTitle:'Installabile e offline', infoOfflineText:'Puoi installarlo come PWA: icona sul desktop, apertura rapida e uso anche senza connessione dopo il primo caricamento.',
-    privacyStrong:'Privacy by design:', privacyText:"Memmola Labs Viewer funziona nel browser. I file .immobit, .autobit e .scentweave restano sul dispositivo dell'utente.",
-    addEvaluation:'Aggiungi valutazione', close:'Chiudi', photoHint:'ESC per chiudere · Frecce per navigare'
-  },
-  en: {
-    gateBrandSub:'Local · Offline · Multi-profile',
-    gateTitle:'Who is using Viewer?',
-    gateSub:'Each profile keeps its files and data separate. The PIN protects local access, and backups let you transfer everything to another computer.',
-    gateNewProfile:'+ New profile',
-    gateImportProfile:'Import profile',
-    gateRestoreBackup:'Restore Viewer backup',
-    gateHowItWorks:'ⓘ How it works',
-    installDesktop:'Install Viewer on desktop',
-    viewerSubtitle:'Evaluation viewer', dropTitle:'Drop a file or load a demo',
-    dropSub:'Drop an .immobit, .autobit or .scentweave file to view<br>the content in professional presentation mode.',
-    loadFile:'Load file', demoImmo:'ImmoBit demo', demoAuto:'AutoBit demo', demoScent:'ScentWeave demo', dropHint:'Supports files exported from ImmoBit, AutoBit and ScentWeave', installApp:'Install as app',
-    infoDesktopTitle:'Desktop presentation', infoDesktopText:'Open the file exported from the app and show the evaluation in a professional, readable and interactive screen.',
-    infoLocalTitle:'Always local data', infoLocalText:'The file is read by the browser on your device. It is not uploaded, copied or sent to Memmola Labs servers.',
-    infoOfflineTitle:'Installable and offline', infoOfflineText:'You can install it as a PWA: desktop icon, fast launch and offline use after the first load.',
-    privacyStrong:'Privacy by design:', privacyText:'Memmola Labs Viewer runs in the browser. .immobit, .autobit and .scentweave files stay on the user device.',
-    addEvaluation:'Add evaluation', close:'Close', photoHint:'ESC to close · Arrow keys to navigate'
+const I18N = window.ML_VIEWER_I18N;
+const supportedLanguages = ['it','en','ja','zh-Hans','zh-Hant'];
+function resolveViewerLanguage(tag){
+  const t = String(tag || '').replaceAll('_','-').toLowerCase();
+  if (t === 'zh' || t.startsWith('zh-')) {
+    if (t.includes('-hant')) return 'zh-Hant';
+    if (t.includes('-hans')) return 'zh-Hans';
+    return /-(tw|hk|mo)(-|$)/.test(t) ? 'zh-Hant' : 'zh-Hans';
   }
-};
-
-const TEXT_EN = {
-  'Visualizzatore valutazioni':'Evaluation viewer','Trascina il file o carica demo':'Drop a file or load a demo','Carica file':'Load file','Installa come app':'Install as app',
-  'Presentazione desktop':'Desktop presentation','Dati sempre locali':'Always local data','Installabile e offline':'Installable and offline','Aggiungi valutazione':'Add evaluation','Chiudi':'Close',
-  'Panoramica':'Overview','Dettagli':'Details','Costi':'Costs','Note':'Notes','Foto':'Photos','Confronta':'Compare','Tecnica':'Technical','Schema':'Diagram','Documenti':'Documents','Commerciale':'Commercial','Documentazione':'Documents',
-  'Prezzo':'Price','Contratto con':'Contract with','Arredamento':'Furnishing','Superficie':'Area','Stanze':'Rooms','Bagni':'Bathrooms','Valutata il':'Evaluated on','Punteggi per categoria':'Category scores','su 100':'out of 100','✦ Verdetto finale':'✦ Final verdict',
-  'Posizione':'Location','Stato immobile':'Property condition','Impianti':'Systems','Accesso':'Access','Comfort':'Comfort','Quartiere':'Area','Illuminazione pubblica':'Street lighting','Trasporti':'Transport','Ingresso':'Entrance','Scale comuni':'Shared stairs','Ascensore':'Elevator','Aree adiacenti':'Adjacent areas','Stato generale':'General condition','Mura':'Walls','Pavimentazione':'Flooring','Soffitti':'Ceilings','Finestre':'Windows','Porte':'Doors','Balconi':'Balconies','Elettrico':'Electrical','Idraulico':'Plumbing','Caldaia':'Boiler','Gas':'Gas','Condizionatore':'Air conditioning','Rete TV':'TV signal','Rete mobile':'Mobile signal','Esposizione luce':'Light exposure','Vista esterna':'External view','Privacy':'Privacy','Animali consentiti':'Pets allowed','Tipo':'Type','Condizione':'Condition','Durata':'Duration','Cedolare secca':'Flat tax','Abitabilità':'Habitability','Ipoteche':'Mortgages','Parcheggio':'Parking',
-  'Valutazione visiva':'Visual evaluation','Buone condizioni':'Good condition','Da controllare con attenzione':'Check carefully','Aspetto critico':'Critical aspect','Da controllare':'Check carefully','Criticità':'Critical issue','Non valutato':'Not evaluated','Nessun dato disponibile':'No data available',
-  'Riepilogo economico':'Economic summary','Spese condominiali':'Condominium fees','Provvigione agenzia':'Agency fee','Durata contratto':'Contract duration','Costo totale primo anno stimato':'Estimated first-year total cost','Canone annuo (12 mesi)':'Annual rent (12 months)','Spese condominiali (12 mesi)':'Condominium fees (12 months)','Provvigione una tantum':'One-time agency fee','Totale primo anno':'First-year total','Indicatori':'Indicators','Prezzo al m²':'Price per m²','Nessuna nota inserita.':'No notes added.','Nessuna foto inclusa nel file esportato.':'No photos included in the exported file.',
-  'Assente':'Missing','Cattivo':'Poor','Discreto':'Fair','Buono':'Good','Ottimo':'Excellent','Sì':'Yes','No':'No','Eccellente':'Excellent','Molto buono':'Very good','Mediocre':'Average','Scarso':'Poor','Immobili':'Properties','Immobile':'Property','Immobile senza nome':'Unnamed property','Valutazione':'Evaluation','Valutazioni caricate':'Loaded evaluations','Puoi confrontarle quando vuoi.':'You can compare them anytime.','Aggiungi almeno un altro file per attivare il confronto.':'Add at least one more file to enable comparison.','Avvia confronto':'Start comparison','Apri':'Open','visualizzata ora':'currently displayed','Migliore':'Best','Confronta valutazioni':'Compare evaluations','Confronto generato localmente dal browser. Nessun file viene caricato o inviato online.':'Comparison generated locally by the browser. No file is uploaded or sent online.','Carica almeno due valutazioni per usare il confronto.':'Load at least two evaluations to use comparison.',
-  'Marca':'Brand','Modello':'Model','KM percorsi':'Mileage','Anno':'Year','Alimentazione':'Fuel','Veicolo':'Vehicle','Veicolo senza nome':'Unnamed vehicle','Motore e meccanica':'Engine and mechanics','Carrozzeria':'Bodywork','Documentazione':'Documentation','Freni anteriori':'Front brakes','Freni posteriori':'Rear brakes','Sospensioni':'Suspension','Pneumatici':'Tires','Convergenza':'Wheel alignment','Distribuzione':'Timing belt','Motore generale':'General engine','Impianto elettrico':'Electrical system','Impianto idraulico':'Hydraulic system','Luci e segnalatori':'Lights and indicators','Aria condizionata':'Air conditioning','Autoradio':'Radio','Sedili':'Seats','Interni':'Interior','Antifurto':'Anti-theft','Incidenti':'Accidents','Fermo amministrativo':'Administrative hold','Finanziamenti':'Financing','Libro servizio':'Service book','Doc. completa':'Complete docs','Prezzo vendita':'Sale price','Affitto mensile':'Monthly rental','Metodo pagamento':'Payment method','Fermo amm.':'Admin hold','Libro di servizio':'Service book','Documentazione completa':'Complete documentation','Numero proprietari':'Owner history','Tipo vendita':'Sale type','Ultima revisione':'Last inspection','Ultimo tagliando':'Last service','Ruota di scorta':'Spare wheel','Crik':'Jack','Triangolo':'Warning triangle','Cilindrata':'Engine size','Cambio':'Transmission','Classe Euro':'Euro class','Tipo motore':'Engine type','Targa':'Plate','Colore':'Color','Alzacristalli':'Power windows','Specchi':'Mirrors','Specchi retrovisori':'Rear-view mirrors','Antenna':'Antenna','Clacson':'Horn',
-  'Appartamento':'Apartment','Villetta':'Small villa','Ufficio':'Office','Negozio':'Shop','Magazzino':'Warehouse','Altro':'Other','Affitto':'Rent','Sub-affitto':'Sublease','Vendita':'Sale','Proprietario':'Owner','Agenzia':'Agency','Subaffittuario':'Subtenant','Arredata':'Furnished','Semi-arredata':'Partly furnished','Non arredata':'Unfurnished','Da verificare':'To be checked','Presente':'Present','Centrale':'Central','Periferica':'Suburban','Fronte strada':'Street-facing','Via principale':'Main road','Via secondaria':'Side street','Garage':'Garage','Posto coperto':'Covered space','Posto scoperto':'Uncovered space','Solo strada':'Street only','Facile accesso':'Easy access','Difficile accesso':'Difficult access',
-  'Berlina':'Sedan','Furgone':'Van','Moto':'Motorbike','Station Wagon':'Station wagon','Monovolume':'Minivan','Ciclomotore':'Moped','Pick-up':'Pick-up','Coupé':'Coupé','Cabriolet':'Convertible','City car':'City car','Fuoristrada':'Off-road','Trattore':'Tractor','D\'epoca':'Classic','Benzina':'Petrol','Diesel':'Diesel','GPL':'LPG','Metano':'CNG','Elettrico':'Electric','Ibrido':'Hybrid','Automatico':'Automatic','Sequenziale':'Sequential','Manuale':'Manual','Nuova':'New','Usata':'Used','Usato aziendale':'Company used','Autosalone':'Dealer','Uniproprietario':'One owner','Più proprietari':'Multiple owners',
-  'Tela':'Canvas','Ricordi':'Memories','Galleria':'Gallery','Connessioni':'Connections','Tela olfattiva':'Scent canvas','Mappa olfattiva personale':'Personal scent map','Nodi':'Nodes','Legami':'Links','Archiviati':'Archived','Privacy locale':'Local privacy',
-  'Questa mappa viene letta nel browser. Nessun file viene caricato o inviato ai server Memmola Labs.':'This map is read in the browser. No file is uploaded or sent to Memmola Labs servers.',
-  'Tela vuota: nessun nodo nel file .scentweave.':'Empty canvas: no nodes in the .scentweave file.','Senza nome':'Unnamed','Nessun ricordo incluso nel file.':'No memories included in the file.','Ricordo':'Memory','Nessun collegamento incluso nel file.':'No connections included in the file.','Nodo':'Node',
-  'Demo ScentWeave':'Demo ScentWeave',
-  'Supporta file esportati da ImmoBit e AutoBit':'Supports files exported by ImmoBit and AutoBit',
-  'Supporta file esportati da ImmoBit, AutoBit e ScentWeave':'Supports files exported by ImmoBit, AutoBit and ScentWeave',
-  'Trascina un file .immobit, .autobit o .scentweave per visualizzare<br>i dati in modalità presentazione professionale.':'Drop a .immobit, .autobit or .scentweave file to view<br>your data in professional presentation mode.'
-
-};
-
-let currentLang = localStorage.getItem('ml_viewer_lang') || (((navigator.language || 'it').toLowerCase().startsWith('it')) ? 'it' : 'en');
-function i18n(key){ return (I18N[currentLang] && I18N[currentLang][key]) || I18N.it[key] || key; }
-function trText(value){ if(currentLang === 'it') return value; return TEXT_EN[value] || value; }
-function localeCode(){ return currentLang === 'it' ? 'it-IT' : 'en-US'; }
-function setViewerLanguage(lang){
-  currentLang = lang === 'en' ? 'en' : 'it';
-  localStorage.setItem('ml_viewer_lang', currentLang);
-  document.documentElement.lang = currentLang;
-  updateLangButtons();
-  applyStaticI18n();
-  const current = loadedEvaluations.find(x => x.id === currentEvaluationId);
-  if(current) loadData(current.data); else translateTextNodes(document.body);
+  const base=t.split('-')[0];
+  return ['it','en','ja'].includes(base) ? base : null;
+}
+let currentLang = resolveViewerLanguage(localStorage.getItem('ml_viewer_lang')) || (navigator.languages || [navigator.language]).map(resolveViewerLanguage).find(Boolean) || 'en';
+function i18n(key){ return I18N[currentLang]?.ui[key] ?? I18N.en.ui[key] ?? I18N.it.ui[key] ?? key; }
+function trText(value){ if(value == null || typeof value !== 'string') return value; if(currentLang === 'it') return value; const dict=I18N[currentLang]?.text || {}; return Object.hasOwn(dict,value) ? dict[value] : Object.hasOwn(I18N.en.text,value) ? I18N.en.text[value] : value; }
+function enumText(value){ const names={appartamento:'Appartamento',villetta:'Villetta',ufficio:'Ufficio',negozio:'Negozio',magazzino:'Magazzino',altro:'Altro',affitto:'Affitto',subAffitto:'Sub-affitto',sub_affitto:'Sub-affitto',vendita:'Vendita',proprietario:'Proprietario',agenzia:'Agenzia',subaffittuario:'Subaffittuario',arredata:'Arredata',semiArredata:'Semi-arredata',semi_arredata:'Semi-arredata',nonArredata:'Non arredata',non_arredata:'Non arredata',gancio_traino:'Gancio traino',portapacchi:'Portapacchi',coibentato:'Coibentato',frigorifero:'Frigorifero',roll_bar:'Roll bar'}; return trText(Object.hasOwn(names,value)?names[value]:value); }
+function localeCode(){ return ({it:'it-IT',en:'en-US',ja:'ja-JP','zh-Hans':'zh-CN','zh-Hant':'zh-TW'})[currentLang]; }
+function localizeMarkupLiteral(markup){
+  // Only called on source-code literals, never on a completed user-data template.
+  return markup.replace(/>([^<>]+)</g,(all,raw)=>{
+    const t=raw.trim(); if(!t) return all;
+    const translated=trText(t); return translated===t ? all : '>'+raw.replace(t,escapeHtml(translated))+'<';
+  }).replace(/\b(aria-label|alt|title)="([^"$]+)"/g,(all,a,v)=>`${a}="${escapeHtml(trText(v))}"`);
+}
+// Snapshot the static HTML before profiles or imported data are rendered.
+const staticTextNodes=[]; const staticAttributes=[];
+function captureStaticI18n(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode()){
+    const node=walker.currentNode,p=node.parentElement;
+    if(!p||p.closest('script,style,textarea,select,[data-i18n],[data-i18n-html],#dashboardViewTitle'))continue;
+    const raw=node.nodeValue, key=raw.trim();
+    if(key && Object.hasOwn(I18N.en.text,key)) staticTextNodes.push({node,raw,key});
+  }
+  document.querySelectorAll('[title],[placeholder],[aria-label],[alt]').forEach(el=>{
+    for(const attr of ['title','placeholder','aria-label','alt']){
+      const key=el.getAttribute(attr); if(key && Object.hasOwn(I18N.en.text,key))staticAttributes.push({el,attr,key});
+    }
+  });
 }
 function updateLangButtons(){
-  document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === currentLang));
+  document.querySelectorAll('.viewer-lang-select').forEach(el=>{el.value=currentLang;el.setAttribute('aria-label',trText('Language'));});
+}
+// Dashboard heading is dynamic: translate its current route, not a stale text node.
+let currentDashboardView='overview';
+function updateDashboardTitle(){
+  const titleMap={
+    overview:'Panoramica',
+    files:'I miei file',
+    evaluations:'Valutazioni',
+    comparisons:'Confronti',
+    stats:'Statistiche',
+    maps:'Mappe',
+    timeline:'Timeline',
+    notes:'Note',
+    favorites:'Preferiti',
+    trash:'Cestino'
+  };
+  const title=document.getElementById('dashboardViewTitle');
+  if(title) title.textContent=trText(titleMap[currentDashboardView]||'Panoramica');
 }
 function applyStaticI18n(){
-  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = i18n(el.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = i18n(el.dataset.i18nHtml); });
+  document.documentElement.lang=currentLang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=i18n(el.dataset.i18n);});
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML=i18n(el.dataset.i18nHtml);});
+  staticTextNodes.forEach(({node,raw,key})=>{if(node.isConnected)node.nodeValue=raw.replace(key,trText(key));});
+  staticAttributes.forEach(({el,attr,key})=>{if(el.isConnected)el.setAttribute(attr,trText(key));});
+  updateDashboardTitle();
   updateLangButtons();
 }
-function translateTextNodes(root){
-  if(currentLang === 'it') return;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode(node){
-      const p = node.parentElement;
-      if(!p || ['SCRIPT','STYLE','TEXTAREA','INPUT'].includes(p.tagName)) return NodeFilter.FILTER_REJECT;
-      return node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-    }
-  });
-  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(node => {
-    const raw = node.nodeValue;
-    const trimmed = raw.trim();
-    if(!trimmed) return;
-    let translated = TEXT_EN[trimmed];
-    if(!translated){
-      translated = trimmed;
-      Object.keys(TEXT_EN).sort((a,b)=>b.length-a.length).forEach(k => { translated = translated.replaceAll(k, TEXT_EN[k]); });
-      if(translated === trimmed) return;
-    }
-    node.nodeValue = raw.replace(trimmed, translated);
-  });
+function setViewerLanguage(lang){
+  const next=resolveViewerLanguage(lang); if(!next||next===currentLang)return;
+  const section=document.querySelector('.section.active')?.id?.slice(2);
+  currentLang=next;
+  localStorage.setItem('ml_viewer_lang',currentLang);
+  applyStaticI18n();
+  const current=loadedEvaluations.find(x=>x.id===currentEvaluationId);
+  const presentation=document.body.classList.contains('viewer-presentation-open') || document.getElementById('presentation').style.display==='block';
+  if(current && presentation){loadData(current.data); if(section && document.getElementById('s-'+section))showSection(section,Array.from(document.querySelectorAll('.nav-btn')).find(b=>b.dataset.sectionId===section));}
+  else if(activeProfile){setDashboardView(currentDashboardView);}
+  if(mlDb){renderProfileGate().catch(console.error);if(activeProfile)renderProfileManager().catch(console.error);}
 }
-
+// Legacy function kept as a no-op: never translate arbitrary user data in the DOM.
+function translateTextNodes(root){}
 
 const IMMO = {
   tipoImmobile: ['Appartamento','Villetta','Ufficio','Negozio','Magazzino','Altro'],
@@ -3187,7 +3240,7 @@ function buildRadar(canvasId,cats,dictColors){
   if(radarInst){radarInst.destroy();radarInst=null;}
   const canvas=document.getElementById(canvasId);
   if(!canvas) return;
-  const labels=cats.map(c=>{ const d=Object.values(IMMO.cats).length?IMMO.cats[c.label]||AUTO.cats[c.label]||c.label:c.label; return trText(d).split(' ').slice(0,2).join(' '); });
+  const labels=cats.map(c=>{ const d=Object.values(IMMO.cats).length?IMMO.cats[c.label]||AUTO.cats[c.label]||c.label:c.label; return trText(d); });
   const color=cats[0]&&dictColors[cats[0].label]?dictColors[cats[0].label]:'#C9A84C';
   radarInst=new Chart(canvas,{
     type:'radar',
@@ -3203,24 +3256,24 @@ function renderImmobit(v){
   const color='#C9A84C';
   document.getElementById('tbBrand').textContent='ImmoBit';
   document.getElementById('tbBrand').style.color=color;
-  document.getElementById('tbName').textContent=v.nome||'Valutazione';
-  document.title='ImmoBit – '+( v.nome||'Valutazione');
+  document.getElementById('tbName').textContent=v.nome||trText('Valutazione');
+  document.title='ImmoBit – '+( v.nome||trText('Valutazione'));
 
   const tabs=[{id:'panoramica',label:'Panoramica'},{id:'dettagli',label:'Dettagli'},{id:'costi',label:'Costi'},{id:'note',label:'Note'},{id:'foto',label:'Foto'}];
   if(getComparableItems('immobit').length >= 2) tabs.push({id:'confronta',label:'Confronta'});
   buildTabs(tabs,'panoramica');
 
   
-  const tipo=v.tipoImmobile??'';
-  const cond=v.condizioneContrattuale??'';
-  const piano=v.piano?`Piano ${v.piano}`:'';
+  const tipo=enumText(v.tipoImmobile??'');
+  const cond=enumText(v.condizioneContrattuale??'');
+  const piano=v.piano?`${trText('Piano')} ${v.piano}`:'';
   const sub=[tipo,cond,piano].filter(Boolean).join(' · ');
   const verdLabel=IMMO.verdicts[score.verdict]??score.verdict;
 
   let metaRows='';
-  if(v.prezzo) metaRows+=metaItem('Prezzo',fmtPrice(v.prezzo)+(cond==='affitto'?'/mese':''));
-  if(v.tipoContratto) metaRows+=metaItem('Contratto con',v.tipoContratto);
-  if(v.arredamento) metaRows+=metaItem('Arredamento',v.arredamento);
+  if(v.prezzo) metaRows+=metaItem('Prezzo',fmtPrice(v.prezzo)+(v.condizioneContrattuale==='affitto'?'/'+trText('mese'):''));
+  if(v.tipoContratto) metaRows+=metaItem('Contratto con',escapeHtml(enumText(v.tipoContratto)));
+  if(v.arredamento) metaRows+=metaItem('Arredamento',escapeHtml(enumText(v.arredamento)));
   if(v.metriQuadri) metaRows+=metaItem('Superficie',v.metriQuadri+' m²');
   if(v.numeroStanze) metaRows+=metaItem('Stanze',v.numeroStanze);
   if(v.numeroBagni) metaRows+=metaItem('Bagni',v.numeroBagni);
@@ -3231,29 +3284,29 @@ function renderImmobit(v){
     const col=IMMO.catColors[c.label]??color;
     const lbl=IMMO.cats[c.label]??c.label;
     const sc=c.score!=null?Math.round(c.score):null;
-    barsHTML+=`<div class="bar-row"><span class="bar-label">${lbl}</span><div class="bar-track"><div class="bar-fill" data-w="${sc??0}" style="background:${col}"></div></div><span class="bar-score">${sc??'—'}</span></div>`;
+    barsHTML+=`<div class="bar-row"><span class="bar-label">${escapeHtml(trText(lbl))}</span><div class="bar-track"><div class="bar-fill" data-w="${sc??0}" style="background:${col}"></div></div><span class="bar-score">${sc??'—'}</span></div>`;
   });
 
   const panoHTML=`
 <div class="hero-grid">
   <div>
-    <div class="hero-name">${v.nome||'Immobile'}</div>
-    <div class="hero-sub">📍 ${sub||'—'}</div>
+    <div class="hero-name">${escapeHtml(v.nome||trText('Immobile'))}</div>
+    <div class="hero-sub">📍 ${escapeHtml(sub||'—')}</div>
     <div class="meta-grid">${metaRows}</div>
-    <div class="sec-heading">Punteggi per categoria</div>
+    <div class="sec-heading">${escapeHtml(trText("Punteggi per categoria"))}</div>
     <div class="bars-section" id="barsImmo">${barsHTML}</div>
   </div>
   <div class="score-card">
     <div class="score-num" style="color:${color}">${score.total!=null?Math.round(score.total):'—'}</div>
-    <div class="score-max">su 100</div>
+    <div class="score-max">${escapeHtml(trText("su 100"))}</div>
     <div class="stars">${starsHTML(score.stars,color)}</div>
-    <div class="verdict-badge" style="${verdictStyle(score.verdict,color)}">${verdLabel}</div>
-    <div class="radar-wrap"><canvas id="radarChart" role="img" aria-label="Radar categorie valutazione">Radar delle categorie.</canvas></div>
+    <div class="verdict-badge" style="${verdictStyle(score.verdict,color)}">${escapeHtml(trText(verdLabel))}</div>
+    <div class="radar-wrap"><canvas id="radarChart" role="img" aria-label="${escapeHtml(trText("Radar categorie valutazione"))}">${escapeHtml(trText("Radar delle categorie."))}</canvas></div>
   </div>
 </div>
 <div class="verdict-footer">
-  <div class="vf-label">✦ Verdetto finale</div>
-  <div class="vf-text" style="color:${color}">${v.nome||'Immobile'} — ${verdLabel}</div>
+  <div class="vf-label">${escapeHtml(trText("✦ Verdetto finale"))}</div>
+  <div class="vf-text" style="color:${color}">${escapeHtml(v.nome||trText('Immobile'))} — ${escapeHtml(trText(verdLabel))}</div>
 </div>
 ${buildLoadedPanel('immobit')}`;
   addSection('panoramica',panoHTML);
@@ -3266,7 +3319,7 @@ ${buildLoadedPanel('immobit')}`;
     ratingRow('Trasporti',v.collegamenti),
   ]);
   detHTML+=detailCard('🚪 Accesso',[
-    v.ingressoIndipendente!=null?`<div class="rating-row"><span class="r-label">Tipo ingresso</span>${v.ingressoIndipendente?'<span class="rb rb-buono">Indipendente</span>':'<span class="rb rb-na">Comune</span>'}</div>`:'',
+    v.ingressoIndipendente!=null?`<div class="rating-row"><span class="r-label">${escapeHtml(trText("Tipo ingresso"))}</span>${v.ingressoIndipendente?localizeMarkupLiteral('<span class="rb rb-buono">Indipendente</span>'):localizeMarkupLiteral('<span class="rb rb-na">Comune</span>')}</div>`:'',
     ratingRow('Ingresso',v.ingresso),
     ratingRow('Scale comuni',v.scaleComuni),
     ratingRow('Ascensore',v.ascensore),
@@ -3280,7 +3333,7 @@ ${buildLoadedPanel('immobit')}`;
     ratingRow('Finestre',v.finestre),
     ratingRow('Porte',v.porte),
     ratingRow('Balconi',v.balconi),
-    v.arredamento?`<div class="rating-row"><span class="r-label">Arredamento</span><span class="rb rb-na">${v.arredamento}</span></div>`:'',
+    v.arredamento?`<div class="rating-row"><span class="r-label">${escapeHtml(trText("Arredamento"))}</span><span class="rb rb-na">${escapeHtml(enumText(v.arredamento))}</span></div>`:'',
   ]);
   detHTML+=detailCard('⚡ Impianti',[
     ratingRow('Elettrico',v.impiantoElettrico),
@@ -3295,59 +3348,59 @@ ${buildLoadedPanel('immobit')}`;
     ratingRow('Esposizione luce',v.esposizioneLuce),
     ratingRow('Vista esterna',v.vistaEsterna),
     ratingRow('Privacy',v.privacy),
-    v.animaliConsentiti!=null?`<div class="rating-row"><span class="r-label">Animali consentiti</span>${boolBadge(v.animaliConsentiti)}</div>`:'',
+    v.animaliConsentiti!=null?`<div class="rating-row"><span class="r-label">${escapeHtml(trText("Animali consentiti"))}</span>${boolBadge(v.animaliConsentiti)}</div>`:'',
   ]);
 
-  const zoneList=v.zona&&v.zona.length?v.zona.map(z=>IMMO.zona[z]||z).join(', '):'—';
-  const parcList=v.parcheggio&&v.parcheggio.length?v.parcheggio.map(p=>IMMO.parcheggio[p]||p).join(', '):'—';
+  const zoneList=v.zona&&v.zona.length?v.zona.map(z=>trText(IMMO.zona[z]||z)).join(', '):'—';
+  const parcList=v.parcheggio&&v.parcheggio.length?v.parcheggio.map(p=>trText(IMMO.parcheggio[p]||p)).join(', '):'—';
   detHTML+=detailCard('ℹ️ Dati contrattuali',[
-    v.tipoImmobile?`<div class="rating-row"><span class="r-label">Tipo</span><span class="rb rb-na">${v.tipoImmobile}</span></div>`:'',
-    v.condizioneContrattuale?`<div class="rating-row"><span class="r-label">Condizione</span><span class="rb rb-na">${v.condizioneContrattuale}</span></div>`:'',
-    v.durataContratto?`<div class="rating-row"><span class="r-label">Durata</span><span class="rb rb-na">${v.durataContratto}</span></div>`:'',
-    v.cedolareSecca!=null?`<div class="rating-row"><span class="r-label">Cedolare secca</span>${boolBadge(v.cedolareSecca)}</div>`:'',
-    v.abitabilita!=null?`<div class="rating-row"><span class="r-label">Abitabilità</span><span class="rb rb-na">${IMMO.abitabilita[v.abitabilita]??'—'}</span></div>`:'',
-    v.ipoteche!=null?`<div class="rating-row"><span class="r-label">Ipoteche</span>${boolBadge(v.ipoteche)}</div>`:'',
-    `<div class="rating-row"><span class="r-label">Zona</span><span class="r-label" style="text-align:right">${zoneList}</span></div>`,
-    `<div class="rating-row"><span class="r-label">Parcheggio</span><span class="r-label" style="text-align:right">${parcList}</span></div>`,
+    v.tipoImmobile?`<div class="rating-row"><span class="r-label">${escapeHtml(trText("Tipo"))}</span><span class="rb rb-na">${v.tipoImmobile}</span></div>`:'',
+    v.condizioneContrattuale?`<div class="rating-row"><span class="r-label">${escapeHtml(trText("Condizione"))}</span><span class="rb rb-na">${v.condizioneContrattuale}</span></div>`:'',
+    v.durataContratto?`<div class="rating-row"><span class="r-label">${escapeHtml(trText("Durata"))}</span><span class="rb rb-na">${escapeHtml(v.durataContratto)}</span></div>`:'',
+    v.cedolareSecca!=null?`<div class="rating-row"><span class="r-label">${escapeHtml(trText("Cedolare secca"))}</span>${boolBadge(v.cedolareSecca)}</div>`:'',
+    v.abitabilita!=null?`<div class="rating-row"><span class="r-label">${escapeHtml(trText("Abitabilità"))}</span><span class="rb rb-na">${escapeHtml(trText(IMMO.abitabilita[v.abitabilita]??'—'))}</span></div>`:'',
+    v.ipoteche!=null?`<div class="rating-row"><span class="r-label">${escapeHtml(trText("Ipoteche"))}</span>${boolBadge(v.ipoteche)}</div>`:'',
+    `<div class="rating-row"><span class="r-label">${escapeHtml(trText("Zona"))}</span><span class="r-label" style="text-align:right">${escapeHtml(zoneList)}</span></div>`,
+    `<div class="rating-row"><span class="r-label">${escapeHtml(trText("Parcheggio"))}</span><span class="r-label" style="text-align:right">${escapeHtml(parcList)}</span></div>`,
   ]);
   detHTML+='</div>';
 
   
-  detHTML+='<div class="sec-heading" style="margin-top:20px">Valutazione visiva</div><div class="emoji-card">';
+  detHTML+=localizeMarkupLiteral('<div class="sec-heading" style="margin-top:20px">Valutazione visiva</div><div class="emoji-card">');
   score.cats.forEach(c=>{
     const lbl=IMMO.cats[c.label]??c.label;
     const sc=c.score??0;
     const icon=sc>=75?'✅':sc>=50?'⚠️':'❌';
     const msg=sc>=75?'Buone condizioni':sc>=50?'Da controllare con attenzione':'Aspetto critico';
     const mc=sc>=75?'var(--green)':sc>=50?'#E8A838':'var(--red)';
-    detHTML+=`<div class="emoji-row"><span class="emoji-icon">${icon}</span><div><div class="emoji-label">${lbl}</div><div class="emoji-msg" style="color:${mc}">${msg}</div></div></div>`;
+    detHTML+=`<div class="emoji-row"><span class="emoji-icon">${icon}</span><div><div class="emoji-label">${escapeHtml(trText(lbl))}</div><div class="emoji-msg" style="color:${mc}">${escapeHtml(trText(msg))}</div></div></div>`;
   });
   detHTML+='</div>';
   addSection('dettagli',detHTML);
 
   
-  let costiHTML='<div class="full-card"><div class="sec-heading">Riepilogo economico</div><table class="costi-table">';
-  if(v.prezzo) costiHTML+=`<tr><td class="cl">Prezzo${v.condizioneContrattuale==='affitto'?' mensile':''}</td><td class="cv hi">${fmtPrice(v.prezzo)}</td></tr>`;
-  if(v.speseCondominiali) costiHTML+=`<tr><td class="cl">Spese condominiali</td><td class="cv">${v.speseCondominiali}</td></tr>`;
-  if(v.provvigioneAgenzia) costiHTML+=`<tr><td class="cl">Provvigione agenzia</td><td class="cv">${v.provvigioneAgenzia}</td></tr>`;
-  if(v.cedolareSecca!=null) costiHTML+=`<tr><td class="cl">Cedolare secca</td><td class="cv">${v.cedolareSecca?'Sì':'No'}</td></tr>`;
-  if(v.durataContratto) costiHTML+=`<tr><td class="cl">Durata contratto</td><td class="cv">${v.durataContratto}</td></tr>`;
-  if(v.abitabilita!=null) costiHTML+=`<tr><td class="cl">Abitabilità</td><td class="cv">${IMMO.abitabilita[v.abitabilita]??'—'}</td></tr>`;
-  if(v.ipoteche!=null) costiHTML+=`<tr><td class="cl">Ipoteche</td><td class="cv">${v.ipoteche?'Sì':'No'}</td></tr>`;
+  let costiHTML=localizeMarkupLiteral('<div class="full-card"><div class="sec-heading">Riepilogo economico</div><table class="costi-table">');
+  if(v.prezzo) costiHTML+=`<tr><td class="cl">${escapeHtml(trText(v.condizioneContrattuale==='affitto'?'Prezzo mensile':'Prezzo'))}</td><td class="cv hi">${fmtPrice(v.prezzo)}</td></tr>`;
+  if(v.speseCondominiali) costiHTML+=`<tr><td class="cl">${escapeHtml(trText("Spese condominiali"))}</td><td class="cv">${escapeHtml(v.speseCondominiali)}</td></tr>`;
+  if(v.provvigioneAgenzia) costiHTML+=`<tr><td class="cl">${escapeHtml(trText("Provvigione agenzia"))}</td><td class="cv">${escapeHtml(v.provvigioneAgenzia)}</td></tr>`;
+  if(v.cedolareSecca!=null) costiHTML+=`<tr><td class="cl">${escapeHtml(trText("Cedolare secca"))}</td><td class="cv">${trText(v.cedolareSecca?'Sì':'No')}</td></tr>`;
+  if(v.durataContratto) costiHTML+=`<tr><td class="cl">${escapeHtml(trText("Durata contratto"))}</td><td class="cv">${escapeHtml(v.durataContratto)}</td></tr>`;
+  if(v.abitabilita!=null) costiHTML+=`<tr><td class="cl">${escapeHtml(trText("Abitabilità"))}</td><td class="cv">${escapeHtml(trText(IMMO.abitabilita[v.abitabilita]??'—'))}</td></tr>`;
+  if(v.ipoteche!=null) costiHTML+=`<tr><td class="cl">${escapeHtml(trText("Ipoteche"))}</td><td class="cv">${trText(v.ipoteche?'Sì':'No')}</td></tr>`;
   costiHTML+='</table></div>';
   if(v.prezzo&&v.condizioneContrattuale==='affitto'){
     const annuo=v.prezzo*12;
     const spese=(parseFloat(v.speseCondominiali)||0)*12;
     const provv=parseFloat(v.provvigioneAgenzia)||0;
     const tot=annuo+spese+provv;
-    costiHTML+=`<div class="full-card"><div class="sec-heading">Costo totale primo anno stimato</div><table class="costi-table">
-    <tr><td class="cl">Canone annuo (12 mesi)</td><td class="cv">${fmtPrice(annuo)}</td></tr>
-    ${spese?`<tr><td class="cl">Spese condominiali (12 mesi)</td><td class="cv">${fmtPrice(spese)}</td></tr>`:''}
-    ${provv?`<tr><td class="cl">Provvigione una tantum</td><td class="cv">${fmtPrice(provv)}</td></tr>`:''}
-    <tr style="border-top:1px solid rgba(201,168,76,0.2)"><td class="cl costi-total" style="font-weight:500;color:var(--text)">Totale primo anno</td><td class="cv hi costi-total" style="font-size:16px">${fmtPrice(tot)}</td></tr>
+    costiHTML+=`<div class="full-card"><div class="sec-heading">${escapeHtml(trText("Costo totale primo anno stimato"))}</div><table class="costi-table">
+    <tr><td class="cl">${escapeHtml(trText("Canone annuo (12 mesi)"))}</td><td class="cv">${fmtPrice(annuo)}</td></tr>
+    ${spese?`<tr><td class="cl">${escapeHtml(trText("Spese condominiali (12 mesi)"))}</td><td class="cv">${fmtPrice(spese)}</td></tr>`:''}
+    ${provv?`<tr><td class="cl">${escapeHtml(trText("Provvigione una tantum"))}</td><td class="cv">${fmtPrice(provv)}</td></tr>`:''}
+    <tr style="border-top:1px solid rgba(201,168,76,0.2)"><td class="cl costi-total" style="font-weight:500;color:var(--text)">${escapeHtml(trText("Totale primo anno"))}</td><td class="cv hi costi-total" style="font-size:16px">${fmtPrice(tot)}</td></tr>
     </table></div>`;
   }
-  if(v.metriQuadri&&v.prezzo){ costiHTML+=`<div class="full-card"><div class="sec-heading">Indicatori</div><table class="costi-table"><tr><td class="cl">Prezzo al m²</td><td class="cv">${fmtPrice(v.prezzo/v.metriQuadri)}/m²</td></tr></table></div>`; }
+  if(v.metriQuadri&&v.prezzo){ costiHTML+=`<div class="full-card"><div class="sec-heading">${escapeHtml(trText("Indicatori"))}</div><table class="costi-table"><tr><td class="cl">${escapeHtml(trText("Prezzo al m²"))}</td><td class="cv">${fmtPrice(v.prezzo/v.metriQuadri)}/m²</td></tr></table></div>`; }
   addSection('costi',costiHTML);
 
   
@@ -3358,8 +3411,8 @@ ${buildLoadedPanel('immobit')}`;
     ['Note costi',v.noteCosti],
     ['Valutazione generale',v.valutazioneGenerale],
   ];
-  noteFields.forEach(([lbl,val])=>{ if(val) noteHTML+=`<div class="note-box"><div class="note-label">${lbl}</div>${val}</div>`; });
-  if(!noteHTML) noteHTML='<div style="color:var(--text-hint);font-size:13px">Nessuna nota inserita.</div>';
+  noteFields.forEach(([lbl,val])=>{ if(val) noteHTML+=`<div class="note-box"><div class="note-label">${escapeHtml(trText(lbl))}</div>${escapeHtml(val)}</div>`; });
+  if(!noteHTML) noteHTML=localizeMarkupLiteral('<div style="color:var(--text-hint);font-size:13px">Nessuna nota inserita.</div>');
   addSection('note',noteHTML);
 
   
@@ -3436,14 +3489,14 @@ function buildAutoSchemaSection(score, v){
   function popupItemsHTML(key){
     const items = popupDetails[key] || [];
     return items.filter(([,val])=>val!=null).map(([lbl,val])=>{
-      const display = typeof val==='number' ? ratingStr(val) : val;
-      return `<div class="schema-popup-item"><span>${lbl}</span><span style="color:var(--text);font-weight:500">${display}</span></div>`;
-    }).join('') || '<div class="schema-popup-item"><span style="color:var(--text-hint)">Nessun dato disponibile</span></div>';
+      const display = lbl === 'Metodo pagamento' ? val : trText(typeof val==='number' ? ratingStr(val) : val);
+      return `<div class="schema-popup-item"><span>${escapeHtml(trText(lbl))}</span><span style="color:var(--text);font-weight:500">${escapeHtml(display)}</span></div>`;
+    }).join('') || localizeMarkupLiteral('<div class="schema-popup-item"><span style="color:var(--text-hint)">Nessun dato disponibile</span></div>');
   }
 
   // SVG ESTERNA — berlina di qualità, senza icone volanti
   const svgEsterna = `
-<svg class="auto-schema-svg" id="svgEsterna" viewBox="0 0 960 440" role="img" aria-label="Vista esterna veicolo">
+<svg class="auto-schema-svg" id="svgEsterna" viewBox="0 0 960 440" role="img" aria-label="${escapeHtml(trText("Vista esterna veicolo"))}">
   <defs>
     <radialGradient id="shadowGrad" cx="50%" cy="100%" r="50%">
       <stop offset="0" stop-color="rgba(0,0,0,0.5)"/>
@@ -3586,7 +3639,7 @@ function buildAutoSchemaSection(score, v){
 
   // SVG INTERNA — abitacolo vista frontale
   const svgInterna = `
-<svg class="auto-schema-svg" id="svgInterna" viewBox="0 0 960 480" role="img" aria-label="Vista interna veicolo">
+<svg class="auto-schema-svg" id="svgInterna" viewBox="0 0 960 480" role="img" aria-label="${escapeHtml(trText("Vista interna veicolo"))}">
   <defs>
     <linearGradient id="dashGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#2a2d3e"/>
@@ -3630,7 +3683,7 @@ function buildAutoSchemaSection(score, v){
       d="M290 200 Q310 172 330 200"/>
     <!-- display centrale -->
     <rect x="410" y="152" width="140" height="72" rx="8" fill="#0a0b12" stroke="rgba(74,95,212,0.3)" stroke-width="1"/>
-    <text x="480" y="193" fill="rgba(74,95,212,0.8)" font-size="22" font-family="DM Sans,sans-serif" text-anchor="middle" font-weight="600">AutoBit</text>
+    <text x="480" y="193" fill="rgba(74,95,212,0.8)" font-size="22" font-family="DM Sans,sans-serif" text-anchor="middle" font-weight="600">${escapeHtml(trText("AutoBit"))}</text>
     <!-- velocimetro dx -->
     <ellipse cx="650" cy="185" rx="70" ry="42" fill="#0d0e16" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
     <ellipse cx="650" cy="185" rx="52" ry="30" fill="#0a0b12"/>
@@ -3710,7 +3763,7 @@ function buildAutoSchemaSection(score, v){
 
   <!-- etichette vista interna -->
   <text x="480" y="452" fill="rgba(255,255,255,0.2)" font-size="11" text-anchor="middle" font-family="DM Sans,sans-serif">
-    Clicca sulle aree per i dettagli
+    ${escapeHtml(trText("Clicca sulle aree per i dettagli"))}
   </text>
 </svg>`;
 
@@ -3728,8 +3781,8 @@ function buildAutoSchemaSection(score, v){
       <div class="schema-row-main">
         <span class="schema-dot" style="background:${colorFor(val)};color:${colorFor(val)}"></span>
         <div>
-          <div class="schema-label">${label}</div>
-          <div style="font-size:11px;color:${colorFor(val)};font-weight:500;margin-top:1px">${labelFor(val)}</div>
+          <div class="schema-label">${escapeHtml(trText(label))}</div>
+          <div style="font-size:11px;color:${colorFor(val)};font-weight:500;margin-top:1px">${escapeHtml(trText(labelFor(val)))}</div>
         </div>
       </div>
       <div class="schema-score" style="color:${colorFor(val)}">${pct(val)}</div>
@@ -3738,17 +3791,17 @@ function buildAutoSchemaSection(score, v){
 
   return `
   <div class="vista-toggle">
-    <button class="vista-btn active" id="btnEsterna" onclick="switchVista('esterna')">🚗 Vista esterna</button>
-    <button class="vista-btn" id="btnInterna" onclick="switchVista('interna')">🪑 Vista interna</button>
+    <button class="vista-btn active" id="btnEsterna" onclick="switchVista('esterna')">${escapeHtml(trText("🚗 Vista esterna"))}</button>
+    <button class="vista-btn" id="btnInterna" onclick="switchVista('interna')">${escapeHtml(trText("🪑 Vista interna"))}</button>
   </div>
   <div class="auto-schema-wrap">
     <div class="auto-schema-card schema-popup-wrap">
       <div class="auto-schema-head">
         <div>
-          <div class="auto-schema-title">Mappa criticità</div>
-          <div class="auto-schema-sub">Clicca su un'area per vedere il dettaglio. Schema indicativo — non sostituisce una perizia professionale.</div>
+          <div class="auto-schema-title">${escapeHtml(trText("Mappa criticità"))}</div>
+          <div class="auto-schema-sub">${escapeHtml(trText("Clicca su un'area per vedere il dettaglio. Schema indicativo — non sostituisce una perizia professionale."))}</div>
         </div>
-        <span class="verdict-badge" style="${verdictStyle(score.verdict,'#4A5FD4')}">${AUTO.verdicts[score.verdict]??score.verdict}</span>
+        <span class="verdict-badge" style="${verdictStyle(score.verdict,'#4A5FD4')}">${escapeHtml(trText(AUTO.verdicts[score.verdict]??score.verdict))}</span>
       </div>
       <div id="vistaEsterna">${svgEsterna}</div>
       <div id="vistaInterna" style="display:none">${svgInterna}</div>
@@ -3762,10 +3815,10 @@ function buildAutoSchemaSection(score, v){
       </div>
     </div>
     <div class="auto-schema-card">
-      <div class="sec-heading">Legenda criticità</div>
+      <div class="sec-heading">${escapeHtml(trText("Legenda criticità"))}</div>
       <div class="schema-legend">${rows}</div>
       <div class="schema-note">
-        🟢 Verde: area positiva &nbsp;|&nbsp; 🟡 Giallo: controllo consigliato &nbsp;|&nbsp; 🔴 Rosso: criticità &nbsp;|&nbsp; ⚫ Grigio: dati insufficienti
+        🟢 ${escapeHtml(trText('Verde: area positiva'))} &nbsp;|&nbsp; 🟡 ${escapeHtml(trText('Giallo: controllo consigliato'))} &nbsp;|&nbsp; 🔴 ${escapeHtml(trText('Rosso: criticità'))} &nbsp;|&nbsp; ⚫ ${escapeHtml(trText('Grigio: dati insufficienti'))}
       </div>
     </div>
   </div>`;
@@ -3779,7 +3832,7 @@ function renderAutobit(v){
   const color='#4A5FD4';
   document.getElementById('tbBrand').textContent='AutoBit';
   document.getElementById('tbBrand').style.color=color;
-  const displayName=v.nome||(v.marca&&v.modello?`${v.marca} ${v.modello}`:'Veicolo');
+  const displayName=v.nome||(v.marca&&v.modello?`${v.marca} ${v.modello}`:trText('Veicolo'));
   document.getElementById('tbName').textContent=displayName;
   document.title='AutoBit – '+displayName;
 
@@ -3793,12 +3846,12 @@ function renderAutobit(v){
   const aliLabel=v.alimentazione!=null?AUTO.alimentazione[v.alimentazione]??'—':'—';
 
   let metaRows='';
-  if(v.marca) metaRows+=metaItem('Marca',v.marca);
-  if(v.modello) metaRows+=metaItem('Modello',v.modello);
+  if(v.marca) metaRows+=metaItem('Marca',escapeHtml(v.marca));
+  if(v.modello) metaRows+=metaItem('Modello',escapeHtml(v.modello));
   if(v.kmPercorsi!=null) metaRows+=metaItem('KM percorsi',fmtNum(v.kmPercorsi)+' km');
   if(v.annoImmatricolazione) metaRows+=metaItem('Anno',fmtYear(v.annoImmatricolazione));
-  if(v.alimentazione!=null) metaRows+=metaItem('Alimentazione',aliLabel);
-  if(v.tipoCambio!=null) metaRows+=metaItem('Cambio',AUTO.tipoCambio[v.tipoCambio]??'—');
+  if(v.alimentazione!=null) metaRows+=metaItem('Alimentazione',escapeHtml(trText(aliLabel)));
+  if(v.tipoCambio!=null) metaRows+=metaItem('Cambio',escapeHtml(trText(AUTO.tipoCambio[v.tipoCambio]??'—')));
   metaRows+=metaItem('Valutato il',fmtDate(v.createdAt));
 
   let barsHTML='';
@@ -3806,49 +3859,49 @@ function renderAutobit(v){
     const col=AUTO.catColors[c.label]??color;
     const lbl=AUTO.cats[c.label]??c.label;
     const sc=c.score!=null?Math.round(c.score):null;
-    barsHTML+=`<div class="bar-row"><span class="bar-label">${lbl}</span><div class="bar-track"><div class="bar-fill" data-w="${sc??0}" style="background:${col}"></div></div><span class="bar-score">${sc??'—'}</span></div>`;
+    barsHTML+=`<div class="bar-row"><span class="bar-label">${escapeHtml(trText(lbl))}</span><div class="bar-track"><div class="bar-fill" data-w="${sc??0}" style="background:${col}"></div></div><span class="bar-score">${sc??'—'}</span></div>`;
   });
 
   const panoHTML=`
 <div class="hero-grid">
   <div>
-    <div class="hero-name">${displayName}</div>
-    <div class="hero-sub">🚗 ${[tipoLabel,condLabel].filter(x=>x&&x!=='—').join(' · ')||'—'}</div>
+    <div class="hero-name">${escapeHtml(displayName)}</div>
+    <div class="hero-sub">🚗 ${[trText(tipoLabel),trText(condLabel)].filter(x=>x&&x!=='—').join(' · ')||'—'}</div>
     <div class="meta-grid">${metaRows}</div>
-    <div class="sec-heading">Punteggi per categoria</div>
+    <div class="sec-heading">${escapeHtml(trText("Punteggi per categoria"))}</div>
     <div class="bars-section">${barsHTML}</div>
   </div>
   <div class="score-card">
     <div class="score-num" style="color:${color}">${score.total!=null?Math.round(score.total):'—'}</div>
-    <div class="score-max">su 100</div>
+    <div class="score-max">${escapeHtml(trText("su 100"))}</div>
     <div class="stars">${starsHTML(score.stars,color)}</div>
-    <div class="verdict-badge" style="${verdictStyle(score.verdict,color)}">${verdLabel}</div>
-    <div class="radar-wrap"><canvas id="radarChart" role="img" aria-label="Radar categorie valutazione">Radar delle categorie.</canvas></div>
+    <div class="verdict-badge" style="${verdictStyle(score.verdict,color)}">${escapeHtml(trText(verdLabel))}</div>
+    <div class="radar-wrap"><canvas id="radarChart" role="img" aria-label="${escapeHtml(trText("Radar categorie valutazione"))}">${escapeHtml(trText("Radar delle categorie."))}</canvas></div>
   </div>
 </div>
 <div class="verdict-footer" style="background:${color}10;border-color:${color}30">
-  <div class="vf-label">✦ Verdetto finale</div>
-  <div class="vf-text" style="color:${color}">${displayName} — ${verdLabel}</div>
+  <div class="vf-label">${escapeHtml(trText("✦ Verdetto finale"))}</div>
+  <div class="vf-text" style="color:${color}">${escapeHtml(displayName)} — ${escapeHtml(trText(verdLabel))}</div>
 </div>
 ${buildLoadedPanel('autobit')}`;
   addSection('panoramica',panoHTML);
 
   
-  let techHTML='<div class="sec-heading">Caratteristiche tecniche</div><div class="tech-grid">';
+  let techHTML=localizeMarkupLiteral('<div class="sec-heading">Caratteristiche tecniche</div><div class="tech-grid">');
   const techItems=[
-    ['Tipo',tipoLabel],['Condizione',condLabel],['Alimentazione',aliLabel],
+    ['Tipo',trText(tipoLabel)],['Condizione',trText(condLabel)],['Alimentazione',trText(aliLabel)],
     ['KM percorsi',v.kmPercorsi!=null?fmtNum(v.kmPercorsi)+' km':'—'],
     ['Anno',v.annoImmatricolazione?fmtYear(v.annoImmatricolazione):'—'],
     ['Colore',v.coloreVeicolo||'—'],['Targa',v.targa||'—'],
     ['Cilindrata',v.cilindrata?v.cilindrata+' cc':'—'],
     ['Classe Euro',v.classeEuro?'Euro '+v.classeEuro:'—'],
-    ['Cambio',v.tipoCambio!=null?AUTO.tipoCambio[v.tipoCambio]:'—'],
-    ['Tipo motore',v.tipoMotore!=null?AUTO.tipoMotore[v.tipoMotore]:'—'],
+    ['Cambio',v.tipoCambio!=null?trText(AUTO.tipoCambio[v.tipoCambio]):'—'],
+    ['Tipo motore',v.tipoMotore!=null?trText(AUTO.tipoMotore[v.tipoMotore]):'—'],
     ['Valvole',v.valvole||'—'],
   ];
-  techItems.forEach(([l,val])=>{ techHTML+=`<div class="tech-item"><div class="tech-label">${l}</div><div class="tech-value">${val}</div></div>`; });
+  techItems.forEach(([l,val])=>{ techHTML+=`<div class="tech-item"><div class="tech-label">${escapeHtml(trText(l))}</div><div class="tech-value">${escapeHtml(val)}</div></div>`; });
   techHTML+='</div>';
-  if(v.motoreNote) techHTML+=`<div class="note-box"><div class="note-label">Note motore</div>${v.motoreNote}</div>`;
+  if(v.motoreNote) techHTML+=`<div class="note-box"><div class="note-label">${escapeHtml(trText("Note motore"))}</div>${escapeHtml(v.motoreNote)}</div>`;
 
   
   const dotazioni=[];
@@ -3856,8 +3909,8 @@ ${buildLoadedPanel('autobit')}`;
   if(v.haCrik) dotazioni.push('Crik');
   if(v.haTriangolo) dotazioni.push('Triangolo');
   if(v.allestimentiEsterni&&v.allestimentiEsterni.length) dotazioni.push(...v.allestimentiEsterni);
-  if(dotazioni.length){ techHTML+=`<div class="sec-heading" style="margin-top:16px">Dotazioni</div><div>`; dotazioni.forEach(d=>{ techHTML+=`<span class="chip">${d}</span>`; }); techHTML+='</div>'; }
-  if(v.altriAccessori) techHTML+=`<div class="note-box" style="margin-top:12px"><div class="note-label">Altri accessori</div>${v.altriAccessori}</div>`;
+  if(dotazioni.length){ techHTML+=`<div class="sec-heading" style="margin-top:16px">${escapeHtml(trText("Dotazioni"))}</div><div>`; dotazioni.forEach(d=>{ techHTML+=`<span class="chip">${escapeHtml(enumText(d))}</span>`; }); techHTML+='</div>'; }
+  if(v.altriAccessori) techHTML+=`<div class="note-box" style="margin-top:12px"><div class="note-label">${escapeHtml(trText("Altri accessori"))}</div>${escapeHtml(v.altriAccessori)}</div>`;
   addSection('tecnica',techHTML);
 
   
@@ -3866,7 +3919,7 @@ ${buildLoadedPanel('autobit')}`;
     ratingRowIdx('Carrozzeria',v.carrozzeria),
     ratingRowIdx('Vernice',v.vernice),
     ratingRowIdx('Colore',v.coloreStato),
-    v.marciante!=null?`<div class="rating-row"><span class="r-label">Stato</span>${v.marciante?'<span class="rb rb-buono">Marciante</span>':'<span class="rb rb-cattivo">Ferma</span>'}</div>`:'',
+    v.marciante!=null?`<div class="rating-row"><span class="r-label">${escapeHtml(trText("Stato"))}</span>${v.marciante?localizeMarkupLiteral('<span class="rb rb-buono">Marciante</span>'):localizeMarkupLiteral('<span class="rb rb-cattivo">Ferma</span>')}</div>`:'',
     ratingRowIdx('Ruggine',v.ruggine),
     ratingRowIdx('Cristalli',v.cristalli),
     ratingRowIdx('Alzacristalli',v.alzacristalli),
@@ -3877,7 +3930,7 @@ ${buildLoadedPanel('autobit')}`;
     ratingRowIdx('Aria condizionata',v.ariaCondizionata),
     ratingRowIdx('Clacson',v.clacson),
     ratingRowIdx('Antifurto',v.antifurto),
-    v.numChiavi!=null?`<div class="rating-row"><span class="r-label">Chiavi</span><span class="rb rb-na">${v.numChiavi}</span></div>`:'',
+    v.numChiavi!=null?`<div class="rating-row"><span class="r-label">${escapeHtml(trText("Chiavi"))}</span><span class="rb rb-na">${v.numChiavi}</span></div>`:'',
     ratingRowIdx('Autoradio',v.autoradio),
     ratingRowIdx('Antenna',v.antenna),
     ratingRowIdx('Sedili',v.sedili),
@@ -3897,14 +3950,14 @@ ${buildLoadedPanel('autobit')}`;
   detHTML+='</div>';
 
   
-  detHTML+='<div class="sec-heading" style="margin-top:20px">Valutazione visiva</div><div class="emoji-card">';
+  detHTML+=localizeMarkupLiteral('<div class="sec-heading" style="margin-top:20px">Valutazione visiva</div><div class="emoji-card">');
   score.cats.forEach(c=>{
     const lbl=AUTO.cats[c.label]??c.label;
     const sc=c.score??0;
     const icon=sc>=75?'✅':sc>=50?'⚠️':'❌';
     const msg=sc>=75?'Buone condizioni':sc>=50?'Da controllare con attenzione':'Aspetto critico';
     const mc=sc>=75?'var(--green)':sc>=50?'#E8A838':'var(--red)';
-    detHTML+=`<div class="emoji-row"><span class="emoji-icon">${icon}</span><div><div class="emoji-label">${lbl}</div><div class="emoji-msg" style="color:${mc}">${msg}</div></div></div>`;
+    detHTML+=`<div class="emoji-row"><span class="emoji-icon">${icon}</span><div><div class="emoji-label">${escapeHtml(trText(lbl))}</div><div class="emoji-msg" style="color:${mc}">${escapeHtml(trText(msg))}</div></div></div>`;
   });
   detHTML+='</div>';
   addSection('dettagli',detHTML);
@@ -3914,40 +3967,40 @@ ${buildLoadedPanel('autobit')}`;
   addSection('schema', buildAutoSchemaSection(score, v));
   initSchemaPopup(v);
 
-  let docHTML='<div class="full-card"><div class="sec-heading">Storia e documentazione</div>';
+  let docHTML=localizeMarkupLiteral('<div class="full-card"><div class="sec-heading">Storia e documentazione</div>');
   const docRows=[
     ['Incidenti',v.incidenti!=null?boolBadge(v.incidenti):null],
     ['Fermo amministrativo',v.fermoAmministrativo!=null?boolBadge(v.fermoAmministrativo):null],
     ['Finanziamenti in corso',v.finanziamentiInCorso!=null?boolBadge(v.finanziamentiInCorso):null],
     ['Libro di servizio',v.libroServizio!=null?boolBadge(v.libroServizio):null],
     ['Documentazione completa',v.documentazioneCompleta!=null?boolBadge(v.documentazioneCompleta):null],
-    ['Numero proprietari',v.numeroProprietari!=null?`<span class="rb rb-na">${AUTO.numeroProprietari[v.numeroProprietari]??'—'}</span>`:null],
-    ['Tipo vendita',v.tipoVendita!=null?`<span class="rb rb-na">${AUTO.tipoVendita[v.tipoVendita]??'—'}</span>`:null],
+    ['Numero proprietari',v.numeroProprietari!=null?`<span class="rb rb-na">${escapeHtml(trText(AUTO.numeroProprietari[v.numeroProprietari]??'—'))}</span>`:null],
+    ['Tipo vendita',v.tipoVendita!=null?`<span class="rb rb-na">${escapeHtml(trText(AUTO.tipoVendita[v.tipoVendita]??'—'))}</span>`:null],
     ['Ultima revisione',v.ultimaRevisione?`<span class="rb rb-na">${fmtDate(v.ultimaRevisione)}</span>`:null],
     ['Ultimo tagliando',v.ultimoTagliando?`<span class="rb rb-na">${fmtDate(v.ultimoTagliando)}</span>`:null],
   ];
-  docRows.forEach(([l,val])=>{ if(val) docHTML+=`<div class="bool-row"><span style="font-size:12px;color:var(--text-sec)">${l}</span>${val}</div>`; });
+  docRows.forEach(([l,val])=>{ if(val) docHTML+=`<div class="bool-row"><span style="font-size:12px;color:var(--text-sec)">${escapeHtml(trText(l))}</span>${val}</div>`; });
   docHTML+='</div>';
-  if(v.incidentiNote) docHTML+=`<div class="note-box"><div class="note-label">Note incidenti</div>${v.incidentiNote}</div>`;
-  if(v.finanziamentiNote) docHTML+=`<div class="note-box"><div class="note-label">Note finanziamenti</div>${v.finanziamentiNote}</div>`;
+  if(v.incidentiNote) docHTML+=`<div class="note-box"><div class="note-label">${escapeHtml(trText("Note incidenti"))}</div>${escapeHtml(v.incidentiNote)}</div>`;
+  if(v.finanziamentiNote) docHTML+=`<div class="note-box"><div class="note-label">${escapeHtml(trText("Note finanziamenti"))}</div>${escapeHtml(v.finanziamentiNote)}</div>`;
   addSection('documentazione',docHTML);
 
   
-  let commHTML='<div class="full-card"><div class="sec-heading">Prezzi</div><table class="costi-table">';
-  if(v.prezzoVendita) commHTML+=`<tr><td class="cl">Prezzo di vendita</td><td class="cv hi">${fmtPrice(v.prezzoVendita)}</td></tr>`;
-  if(v.prezzoAffittoGiornaliero) commHTML+=`<tr><td class="cl">Affitto giornaliero</td><td class="cv">${fmtPrice(v.prezzoAffittoGiornaliero)}</td></tr>`;
-  if(v.prezzoAffittoSettimanale) commHTML+=`<tr><td class="cl">Affitto settimanale</td><td class="cv">${fmtPrice(v.prezzoAffittoSettimanale)}</td></tr>`;
-  if(v.prezzoAffittoMensile) commHTML+=`<tr><td class="cl">Affitto mensile</td><td class="cv">${fmtPrice(v.prezzoAffittoMensile)}</td></tr>`;
-  if(v.prezzoAffittoSemestrale) commHTML+=`<tr><td class="cl">Affitto semestrale</td><td class="cv">${fmtPrice(v.prezzoAffittoSemestrale)}</td></tr>`;
-  if(v.prezzoAffittoAnnuale) commHTML+=`<tr><td class="cl">Affitto annuale</td><td class="cv">${fmtPrice(v.prezzoAffittoAnnuale)}</td></tr>`;
-  if(v.metodoPagamento) commHTML+=`<tr><td class="cl">Metodo di pagamento</td><td class="cv">${v.metodoPagamento}</td></tr>`;
+  let commHTML=localizeMarkupLiteral('<div class="full-card"><div class="sec-heading">Prezzi</div><table class="costi-table">');
+  if(v.prezzoVendita) commHTML+=`<tr><td class="cl">${escapeHtml(trText("Prezzo di vendita"))}</td><td class="cv hi">${fmtPrice(v.prezzoVendita)}</td></tr>`;
+  if(v.prezzoAffittoGiornaliero) commHTML+=`<tr><td class="cl">${escapeHtml(trText("Affitto giornaliero"))}</td><td class="cv">${fmtPrice(v.prezzoAffittoGiornaliero)}</td></tr>`;
+  if(v.prezzoAffittoSettimanale) commHTML+=`<tr><td class="cl">${escapeHtml(trText("Affitto settimanale"))}</td><td class="cv">${fmtPrice(v.prezzoAffittoSettimanale)}</td></tr>`;
+  if(v.prezzoAffittoMensile) commHTML+=`<tr><td class="cl">${escapeHtml(trText("Affitto mensile"))}</td><td class="cv">${fmtPrice(v.prezzoAffittoMensile)}</td></tr>`;
+  if(v.prezzoAffittoSemestrale) commHTML+=`<tr><td class="cl">${escapeHtml(trText("Affitto semestrale"))}</td><td class="cv">${fmtPrice(v.prezzoAffittoSemestrale)}</td></tr>`;
+  if(v.prezzoAffittoAnnuale) commHTML+=`<tr><td class="cl">${escapeHtml(trText("Affitto annuale"))}</td><td class="cv">${fmtPrice(v.prezzoAffittoAnnuale)}</td></tr>`;
+  if(v.metodoPagamento) commHTML+=`<tr><td class="cl">${escapeHtml(trText("Metodo di pagamento"))}</td><td class="cv">${escapeHtml(v.metodoPagamento)}</td></tr>`;
   commHTML+='</table></div>';
   addSection('commerciale',commHTML);
 
   
   let noteHTML='';
-  if(v.resocontoGenerale) noteHTML+=`<div class="note-box"><div class="note-label">Resoconto generale</div>${v.resocontoGenerale}</div>`;
-  if(!noteHTML) noteHTML='<div style="color:var(--text-hint);font-size:13px">Nessuna nota inserita.</div>';
+  if(v.resocontoGenerale) noteHTML+=`<div class="note-box"><div class="note-label">${escapeHtml(trText("Resoconto generale"))}</div>${escapeHtml(v.resocontoGenerale)}</div>`;
+  if(!noteHTML) noteHTML=localizeMarkupLiteral('<div style="color:var(--text-hint);font-size:13px">Nessuna nota inserita.</div>');
   addSection('note',noteHTML);
 
   // FOTO
@@ -4043,9 +4096,9 @@ function highlightPart(key){
       ['Proprietari',v.numeroProprietari!=null?(['Uniproprietario','Più proprietari','Altro'][v.numeroProprietari]??'—'):null],
     ],
     commerciale:[
-      ['Prezzo vendita',v.prezzoVendita?Math.round(v.prezzoVendita).toLocaleString('it-IT')+' €':null],
-      ['Affitto mensile',v.prezzoAffittoMensile?Math.round(v.prezzoAffittoMensile).toLocaleString('it-IT')+' €':null],
-      ['Affitto annuale',v.prezzoAffittoAnnuale?Math.round(v.prezzoAffittoAnnuale).toLocaleString('it-IT')+' €':null],
+      ['Prezzo vendita',v.prezzoVendita?Math.round(v.prezzoVendita).toLocaleString(localeCode())+' €':null],
+      ['Affitto mensile',v.prezzoAffittoMensile?Math.round(v.prezzoAffittoMensile).toLocaleString(localeCode())+' €':null],
+      ['Affitto annuale',v.prezzoAffittoAnnuale?Math.round(v.prezzoAffittoAnnuale).toLocaleString(localeCode())+' €':null],
       ['Metodo pagamento',v.metodoPagamento],
     ],
   };
@@ -4056,19 +4109,19 @@ function highlightPart(key){
   const sc = cat.score!=null?Math.round(cat.score):null;
   const col = colorFor(cat.score);
 
-  titleEl.innerHTML = `<span>${labels[key]||key}</span>`;
+  titleEl.textContent = trText(labels[key]||key);
   scoreEl.textContent = sc!=null?sc:'—';
   scoreEl.style.color = col;
-  labelEl.textContent = labelFor(cat.score);
+  labelEl.textContent = trText(labelFor(cat.score));
   labelEl.style.color = col;
 
   const items = (detailMap[key]||[]).filter(([,val])=>val!=null);
   itemsEl.innerHTML = items.length
     ? items.map(([lbl,val])=>{
-        const display = typeof val==='number' ? ratingStr(val) : val;
-        return `<div class="schema-popup-item"><span>${lbl}</span><span style="color:var(--text);font-weight:500">${display}</span></div>`;
+        const display = lbl === 'Metodo pagamento' ? val : trText(typeof val==='number' ? ratingStr(val) : val);
+        return `<div class="schema-popup-item"><span>${escapeHtml(trText(lbl))}</span><span style="color:var(--text);font-weight:500">${escapeHtml(display)}</span></div>`;
       }).join('')
-    : '<div class="schema-popup-item"><span style="color:var(--text-hint)">Nessun dato disponibile</span></div>';
+    : localizeMarkupLiteral('<div class="schema-popup-item"><span style="color:var(--text-hint)">Nessun dato disponibile</span></div>');
 
   popup.classList.add('visible');
 }
@@ -4091,12 +4144,12 @@ document.addEventListener('click', e => {
   }
 });
 
-function metaItem(label,value){ return `<div class="meta-item"><div class="meta-label">${label}</div><div class="meta-value">${value||'—'}</div></div>`; }
-function ratingRow(label,val){ if(val==null) return ''; return `<div class="rating-row"><span class="r-label">${label}</span>${ratingBadge(val,false)}</div>`; }
-function ratingRowIdx(label,val){ if(val==null) return ''; return `<div class="rating-row"><span class="r-label">${label}</span>${ratingBadge(val,true)}</div>`; }
-function detailCard(title,rows){ const content=rows.filter(Boolean).join(''); if(!content) return ''; return `<div class="detail-card"><h4>${title}</h4>${content}</div>`; }
+function metaItem(label,value){ return `<div class="meta-item"><div class="meta-label">${escapeHtml(trText(label))}</div><div class="meta-value">${value||'—'}</div></div>`; }
+function ratingRow(label,val){ if(val==null) return ''; return `<div class="rating-row"><span class="r-label">${escapeHtml(trText(label))}</span>${ratingBadge(val,false)}</div>`; }
+function ratingRowIdx(label,val){ if(val==null) return ''; return `<div class="rating-row"><span class="r-label">${escapeHtml(trText(label))}</span>${ratingBadge(val,true)}</div>`; }
+function detailCard(title,rows){ const content=rows.filter(Boolean).join(''); if(!content) return ''; return `<div class="detail-card"><h4>${escapeHtml(trText(title))}</h4>${content}</div>`; }
 function buildFotoSection(paths, fotoUrls){
-  if(!paths||!paths.length) return '<div style="color:var(--text-hint);font-size:13px;padding:20px 0">Nessuna foto inclusa nel file esportato.</div>';
+  if(!paths||!paths.length) return localizeMarkupLiteral('<div style="color:var(--text-hint);font-size:13px;padding:20px 0">Nessuna foto inclusa nel file esportato.</div>');
   const galleryId = 'gallery_' + Math.random().toString(36).slice(2);
   const urls = [];
   paths.forEach((p,i)=>{
@@ -4110,9 +4163,9 @@ function buildFotoSection(paths, fotoUrls){
     const url = fotoUrls && (fotoUrls[p] || fotoUrls['foto/foto_'+i+'.jpg'] || fotoUrls['foto/foto_'+i+'.png']);
     if(url){
       const galleryIndex = urls.indexOf(url);
-      h+=`<div class="photo-item" onclick="openPhotoLightbox('${galleryId}', ${galleryIndex})"><img src="${url}" alt="Foto ${i+1}" loading="lazy"></div>`;
+      h+=`<div class="photo-item" onclick="openPhotoLightbox('${galleryId}', ${galleryIndex})"><img src="${url}" alt="${trText('Foto singola')} ${i+1}" loading="lazy"></div>`;
     } else {
-      h+=`<div class="photo-item" style="cursor:default"><div class="photo-placeholder">📷<span style="font-size:11px">Foto ${i+1}</span></div></div>`;
+      h+=`<div class="photo-item" style="cursor:default"><div class="photo-placeholder">📷<span style="font-size:11px">${trText('Foto singola')} ${i+1}</span></div></div>`;
     }
   });
   h+='</div>';
@@ -4179,7 +4232,7 @@ function buildTabs(tabs,activeId){
   tabs.forEach(t=>{
     const btn=document.createElement('button');
     btn.className='nav-btn'+(t.id===activeId?' active':'');
-    btn.textContent=trText(t.label);
+    btn.textContent=trText(t.label); btn.dataset.sectionId=t.id;
     btn.onclick=()=>showSection(t.id,btn);
     nav.appendChild(btn);
   });
@@ -4226,9 +4279,9 @@ function normalizeApp(data){
 
 function getEvaluationTitle(data){
   const app = normalizeApp(data);
-  if(app === 'immobit') return data.nome || data.indirizzo || 'Immobile senza nome';
-  if(app === 'autobit') return data.nome || [data.marca, data.modello].filter(Boolean).join(' ') || data.targa || 'Veicolo senza nome';
-  if(app === 'scentweave') return (data.title || data.name || data.data?.title || data.data?.name || 'Tela olfattiva');
+  if(app === 'immobit') return data.nome || data.indirizzo || trText('Immobile senza nome');
+  if(app === 'autobit') return data.nome || [data.marca, data.modello].filter(Boolean).join(' ') || data.targa || trText('Veicolo senza nome');
+  if(app === 'scentweave') return (data.title || data.name || data.data?.title || data.data?.name || trText('Tela olfattiva'));
   return 'Valutazione';
 }
 
@@ -4296,18 +4349,18 @@ function buildLoadedPanel(app){
   let html = `<div class="loaded-panel">
     <div class="loaded-panel-head">
       <div>
-        <div class="loaded-panel-title">Valutazioni caricate</div>
-        <div class="loaded-panel-sub">Hai caricato ${items.length} ${currentAppLabel}. ${canCompare ? 'Puoi confrontarle quando vuoi.' : 'Aggiungi almeno un altro file per attivare il confronto.'}</div>
+        <div class="loaded-panel-title">${escapeHtml(trText("Valutazioni caricate"))}</div>
+        <div class="loaded-panel-sub">${trText('Hai caricato')} ${items.length} ${trText(currentAppLabel)}. ${trText(canCompare ? 'Puoi confrontarle quando vuoi.' : 'Aggiungi almeno un altro file per attivare il confronto.')}</div>
       </div>
-      ${canCompare ? `<button class="compare-btn" onclick="openCompare('${app}')">Avvia confronto</button>` : ''}
+      ${canCompare ? `<button class="compare-btn" onclick="openCompare('${app}')">${escapeHtml(trText("Avvia confronto"))}</button>` : ''}
     </div>
     <div class="loaded-list">`;
 
   items.forEach(item => {
     const score = getScoreForData(item.data);
     const title = escapeHtml(getEvaluationTitle(item.data));
-    const fileName = escapeHtml(item.fileName || 'File caricato');
-    const active = item.id === currentEvaluationId ? ' · visualizzata ora' : '';
+    const fileName = escapeHtml(item.fileName || trText('File caricato'));
+    const active = item.id === currentEvaluationId ? ' · '+trText('visualizzata ora') : '';
     html += `<div class="loaded-item">
       <div class="loaded-item-main">
         <span class="loaded-dot"></span>
@@ -4317,7 +4370,7 @@ function buildLoadedPanel(app){
         </div>
       </div>
       <div class="loaded-actions">
-        <button class="loaded-mini-btn" onclick="viewLoadedEvaluation('${item.id}')">Apri</button>
+        <button class="loaded-mini-btn" onclick="viewLoadedEvaluation('${item.id}')">${escapeHtml(trText("Apri"))}</button>
         <button class="loaded-mini-btn" onclick="removeLoadedEvaluation('${item.id}')">✕</button>
       </div>
     </div>`;
@@ -4339,7 +4392,7 @@ function buildCompareBars(score, app){
   score.cats.forEach(c => {
     const label = dict[c.label] || c.label;
     const sc = c.score != null ? Math.round(c.score) : 0;
-    html += `<div class="compare-bar-row"><span class="compare-bar-label">${escapeHtml(label.split(' ')[0])}</span><div class="compare-bar-track"><div class="compare-bar-fill" style="width:${sc}%"></div></div><span class="compare-bar-score">${c.score != null ? sc : '—'}</span></div>`;
+    html += `<div class="compare-bar-row"><span class="compare-bar-label">${escapeHtml(trText(label))}</span><div class="compare-bar-track"><div class="compare-bar-fill" style="width:${sc}%"></div></div><span class="compare-bar-score">${c.score != null ? sc : '—'}</span></div>`;
   });
   html += '</div>';
   return html;
@@ -4348,7 +4401,7 @@ function buildCompareBars(score, app){
 function buildCompareSection(app){
   const items = getComparableItems(app);
   if(items.length < 2){
-    return '<div class="note-box">Carica almeno due valutazioni per usare il confronto.</div>';
+    return localizeMarkupLiteral('<div class="note-box">Carica almeno due valutazioni per usare il confronto.</div>');
   }
 
   const rows = items.map(item => {
@@ -4359,14 +4412,14 @@ function buildCompareSection(app){
   const bestScore = validScores.length ? Math.max(...validScores) : null;
 
   let html = `<div class="full-card" style="max-width:none">
-    <div class="sec-heading">Confronta valutazioni</div>
-    <div class="note-box" style="margin-bottom:18px">Confronto generato localmente dal browser. Nessun file viene caricato o inviato online.</div>
+    <div class="sec-heading">${escapeHtml(trText("Confronta valutazioni"))}</div>
+    <div class="note-box" style="margin-bottom:18px">${escapeHtml(trText("Confronto generato localmente dal browser. Nessun file viene caricato o inviato online."))}</div>
     <div class="compare-wrap"><table class="compare-table"><thead><tr>`;
 
   if(app === 'immobit'){
-    html += '<th>Immobile</th><th>Punteggio</th><th>Prezzo</th><th>m²</th><th>€/m²</th><th>Stanze</th><th>Bagni</th><th>Categorie</th><th></th>';
+    html += localizeMarkupLiteral('<th>Immobile</th><th>Punteggio</th><th>Prezzo</th><th>m²</th><th>€/m²</th><th>Stanze</th><th>Bagni</th><th>Categorie</th><th></th>');
   } else {
-    html += '<th>Veicolo</th><th>Punteggio</th><th>Prezzo</th><th>KM</th><th>Anno</th><th>Alimentazione</th><th>Categorie</th><th></th>';
+    html += localizeMarkupLiteral('<th>Veicolo</th><th>Punteggio</th><th>Prezzo</th><th>KM</th><th>Anno</th><th>Alimentazione</th><th>Categorie</th><th></th>');
   }
 
   html += '</tr></thead><tbody>';
@@ -4375,14 +4428,14 @@ function buildCompareSection(app){
     const data = item.data;
     const title = escapeHtml(getEvaluationTitle(data));
     const totalRounded = total != null ? Math.round(total) : '—';
-    const best = bestScore != null && total === bestScore ? '<span class="compare-best">Migliore</span>' : '';
+    const best = bestScore != null && total === bestScore ? localizeMarkupLiteral('<span class="compare-best">Migliore</span>') : '';
 
     if(app === 'immobit'){
       const prezzo = data.prezzo ? fmtPrice(data.prezzo) : '—';
       const mq = data.metriQuadri ? Number(data.metriQuadri) : null;
       const prezzoMq = data.prezzo && mq ? fmtPrice(data.prezzo / mq) + '/m²' : '—';
       html += `<tr>
-        <td><div class="compare-name">${title}</div><div class="compare-small">${compareValue(data.tipoImmobile)} · ${compareValue(data.condizioneContrattuale)}</div></td>
+        <td><div class="compare-name">${title}</div><div class="compare-small">${compareValue(enumText(data.tipoImmobile))} · ${compareValue(enumText(data.condizioneContrattuale))}</div></td>
         <td><span class="compare-score">${totalRounded}</span>${best}</td>
         <td>${prezzo}</td>
         <td>${mq ? mq + ' m²' : '—'}</td>
@@ -4390,10 +4443,10 @@ function buildCompareSection(app){
         <td>${compareValue(data.numeroStanze)}</td>
         <td>${compareValue(data.numeroBagni)}</td>
         <td>${buildCompareBars(score, app)}</td>
-        <td><button class="loaded-mini-btn" onclick="viewLoadedEvaluation('${item.id}')">Apri</button></td>
+        <td><button class="loaded-mini-btn" onclick="viewLoadedEvaluation('${item.id}')">${escapeHtml(trText("Apri"))}</button></td>
       </tr>`;
     } else {
-      const prezzo = data.prezzoVendita ? fmtPrice(data.prezzoVendita) : (data.prezzoAffittoMensile ? fmtPrice(data.prezzoAffittoMensile) + '/mese' : '—');
+      const prezzo = data.prezzoVendita ? fmtPrice(data.prezzoVendita) : (data.prezzoAffittoMensile ? fmtPrice(data.prezzoAffittoMensile) + '/'+trText('mese') : '—');
       const anno = data.annoImmatricolazione ? fmtYear(data.annoImmatricolazione) : '—';
       const alimentazione = data.alimentazione != null ? (AUTO.alimentazione[data.alimentazione] || '—') : '—';
       html += `<tr>
@@ -4402,9 +4455,9 @@ function buildCompareSection(app){
         <td>${prezzo}</td>
         <td>${data.kmPercorsi != null ? fmtNum(data.kmPercorsi) + ' km' : '—'}</td>
         <td>${anno}</td>
-        <td>${alimentazione}</td>
+        <td>${escapeHtml(trText(alimentazione))}</td>
         <td>${buildCompareBars(score, app)}</td>
-        <td><button class="loaded-mini-btn" onclick="viewLoadedEvaluation('${item.id}')">Apri</button></td>
+        <td><button class="loaded-mini-btn" onclick="viewLoadedEvaluation('${item.id}')">${escapeHtml(trText("Apri"))}</button></td>
       </tr>`;
     }
   });
@@ -4479,13 +4532,13 @@ function buildScentCanvas(data){
     const color = scentColor(n.colorValue);
     nodeHtml += `<div class="scent-node" style="left:${left}%;top:${top}%">
       <div class="scent-node-dot" style="background:${color};color:${color}"></div>
-      <div class="scent-node-title">${escapeHtml(n.title || 'Senza nome')}</div>
+      <div class="scent-node-title">${escapeHtml(n.title || trText('Senza nome'))}</div>
       <div class="scent-node-sub">${escapeHtml(n.scentFamily || '')}</div>
     </div>`;
   });
 
   if(!nodes.length){
-    nodeHtml = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-hint);font-size:14px;text-align:center;padding:30px">Tela vuota: nessun nodo nel file .scentweave.</div>';
+    nodeHtml = localizeMarkupLiteral('<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-hint);font-size:14px;text-align:center;padding:30px">Tela vuota: nessun nodo nel file .scentweave.</div>');
   }
 
   return `<div class="scent-map-card"><div class="scent-map">${lines}${nodeHtml}</div></div>`;
@@ -4555,8 +4608,8 @@ function renderScentweave(raw){
   const color = '#C9A84C';
   document.getElementById('tbBrand').textContent='ScentWeave';
   document.getElementById('tbBrand').style.color=color;
-  document.getElementById('tbName').textContent=data.title || 'Tela olfattiva';
-  document.title='ScentWeave – '+(data.title || 'Tela olfattiva');
+  document.getElementById('tbName').textContent=data.title || trText('Tela olfattiva');
+  document.title='ScentWeave – '+(data.title || trText('Tela olfattiva'));
 
   buildTabs([
     {id:'tela',label:'Tela'},
@@ -4567,8 +4620,8 @@ function renderScentweave(raw){
 
   const hero = `<div class="scent-hero">
     <div>
-      <div class="hero-name">${escapeHtml(data.title || 'Tela olfattiva')}</div>
-      <div class="hero-sub">🧶 Mappa olfattiva personale · ${fmtDate(data.createdAt || data._meta?.createdAt)}</div>
+      <div class="hero-name">${escapeHtml(data.title || trText('Tela olfattiva'))}</div>
+      <div class="hero-sub">🧶 ${trText('Mappa olfattiva personale')} · ${fmtDate(data.createdAt || data._meta?.createdAt)}</div>
       ${buildScentCanvas(data)}
     </div>
     <div>${buildScentOverview(data)}</div>
@@ -4778,7 +4831,8 @@ function resetToHome(clearLoaded=false){
   }
 }
 
-document.querySelectorAll('.lang-btn').forEach(btn => btn.onclick = () => setViewerLanguage(btn.dataset.lang));
+captureStaticI18n();
+document.querySelectorAll('.viewer-lang-select').forEach(el => el.addEventListener('change',()=>setViewerLanguage(el.value)));
 applyStaticI18n();
 translateTextNodes(document.getElementById('dropZone'));
 document.getElementById('loadBtn').onclick=()=>document.getElementById('fileInput').click();
@@ -4835,9 +4889,7 @@ async function runInstallPrompt(event){
   event?.stopPropagation?.();
   if(!deferredInstallPrompt){
     alert(
-      currentLang === 'en'
-        ? 'The browser is not currently exposing the PWA installation prompt. Reload the page after the manifest update, or use the browser menu > Install app.'
-        : 'Il browser non sta ancora esponendo il prompt di installazione PWA. Ricarica la pagina dopo l’aggiornamento del manifest oppure usa il menu del browser > Installa app.'
+      trText('Il browser non sta ancora esponendo il prompt di installazione PWA. Ricarica la pagina dopo l’aggiornamento del manifest oppure usa il menu del browser > Installa app.')
     );
     return;
   }
@@ -4872,8 +4924,6 @@ window.addEventListener('appinstalled', () => {
 /* =========================================================
    DASHBOARD ROUTES + PRODUCT ARCHIVE
    ========================================================= */
-let currentDashboardView='overview';
-
 function setDashboardView(view){
   currentDashboardView=view||'overview';
   document.querySelectorAll('.viewer-dashboard-view').forEach(el=>{
@@ -4882,21 +4932,7 @@ function setDashboardView(view){
   document.querySelectorAll('.vhs-item[data-dashboard-view]').forEach(btn=>{
     btn.classList.toggle('active',btn.dataset.dashboardView===currentDashboardView);
   });
-
-  const titleMap={
-    overview:'Panoramica',
-    files:'I miei file',
-    evaluations:'Valutazioni',
-    comparisons:'Confronti',
-    stats:'Statistiche',
-    maps:'Mappe',
-    timeline:'Timeline',
-    notes:'Note',
-    favorites:'Preferiti',
-    trash:'Cestino'
-  };
-  const title=document.querySelector('.viewer-home-header h1');
-  if(title) title.textContent=titleMap[currentDashboardView]||'Panoramica';
+  updateDashboardTitle();
   refreshHomeDashboard().catch(()=>{});
 }
 
@@ -4917,11 +4953,11 @@ function productRows(records, app, targetId, countId){
     .filter(r=>r.app===app && !r.trashed)
     .sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
 
-  if(count) count.textContent=`${rows.length} ${rows.length===1?'file':'file'}`;
+  if(count) count.textContent=`${rows.length} ${trText('file')}`;
   target.innerHTML='';
 
   if(!rows.length){
-    target.innerHTML='<div class="product-space-empty">Nessun file ancora</div>';
+    target.innerHTML=localizeMarkupLiteral('<div class="product-space-empty">Nessun file ancora</div>');
     return;
   }
 
@@ -4932,7 +4968,7 @@ function productRows(records, app, targetId, countId){
     b.innerHTML=`<span class="product-file-row-icon">${appEmoji(rec.app)}</span>
       <span class="product-file-row-copy">
         <span class="product-file-row-name">${escapeProfileHtml(rec.name||'File')}</span>
-        <span class="product-file-row-date">${rec.createdAt?new Date(rec.createdAt).toLocaleDateString():'locale'}</span>
+        <span class="product-file-row-date">${rec.createdAt?new Date(rec.createdAt).toLocaleDateString(localeCode()):trText('locale')}</span>
       </span>`;
     b.onclick=()=>openStoredRecordFromDashboard(rec.id);
     target.appendChild(b);
@@ -4946,7 +4982,7 @@ function dashboardCard(rec){
   el.innerHTML=`<div class="viewer-file-thumb">${appEmoji(rec.app)}</div>
     <div class="viewer-file-body">
       <div class="viewer-file-name">${escapeProfileHtml(rec.name||'File')}</div>
-      <div class="viewer-file-meta">${escapeProfileHtml((rec.app||'').replace(/^./,c=>c.toUpperCase()))} · ${rec.createdAt?new Date(rec.createdAt).toLocaleDateString():'locale'}</div>
+      <div class="viewer-file-meta">${escapeProfileHtml((rec.app||'').replace(/^./,c=>c.toUpperCase()))} · ${rec.createdAt?new Date(rec.createdAt).toLocaleDateString(localeCode()):trText('locale')}</div>
     </div>`;
   el.onclick=()=>openStoredRecordFromDashboard(rec.id);
   return el;
@@ -4957,7 +4993,7 @@ function fillFileGrid(id,records){
   if(!wrap)return;
   wrap.innerHTML='';
   if(!records.length){
-    wrap.innerHTML='<div class="viewer-home-empty"><strong>Nessun file</strong><span>Importa un file per iniziare.</span></div>';
+    wrap.innerHTML=localizeMarkupLiteral('<div class="viewer-home-empty"><strong>Nessun file</strong><span>Importa un file per iniziare.</span></div>');
     return;
   }
   records.forEach(rec=>wrap.appendChild(dashboardCard(rec)));
@@ -4975,9 +5011,9 @@ function fillEvaluationGroups(records){
     const subset=records.filter(r=>r.app===app && !r.trashed);
     const box=document.createElement('section');
     box.className='dashboard-product-group';
-    box.innerHTML=`<h3>${title}</h3><p>${desc}</p>
+    box.innerHTML=`<h3>${title}</h3><p>${escapeHtml(trText(desc))}</p>
       <div style="font-size:28px;font-weight:850;color:#10213A">${subset.length}</div>
-      <div style="font-size:9px;color:#95A3B2;margin-top:3px">${subset.length===1?'elemento':'elementi'} nel profilo</div>`;
+      <div style="font-size:9px;color:#95A3B2;margin-top:3px">${trText(subset.length===1?'elemento':'elementi')} ${trText('nel profilo')}</div>`;
     wrap.appendChild(box);
   });
 }
@@ -4994,9 +5030,9 @@ function fillStats(records){
     ['Preferiti',active.filter(r=>r.favorite).length],
     ['Nel cestino',records.filter(r=>r.trashed).length],
     ['Profilo',activeProfile?.name||'—'],
-    ['Ultimo file',active[0]?.createdAt?new Date(active[0].createdAt).toLocaleDateString():'—']
+    ['Ultimo file',active[0]?.createdAt?new Date(active[0].createdAt).toLocaleDateString(localeCode()):'—']
   ];
-  wrap.innerHTML=data.map(([label,value])=>`<div class="dashboard-stat-card"><span>${escapeProfileHtml(label)}</span><strong>${escapeProfileHtml(value)}</strong></div>`).join('');
+  wrap.innerHTML=data.map(([label,value])=>`<div class="dashboard-stat-card"><span>${escapeProfileHtml(trText(label))}</span><strong>${escapeProfileHtml(value)}</strong></div>`).join('');
 }
 
 function fillTimeline(records){
@@ -5004,11 +5040,11 @@ function fillTimeline(records){
   if(!wrap)return;
   const rows=records.filter(r=>!r.trashed).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
   if(!rows.length){
-    wrap.innerHTML='<div class="dashboard-empty-state"><div class="dashboard-empty-icon">◷</div><strong>Timeline vuota</strong><p>I file importati appariranno qui in ordine cronologico.</p></div>';
+    wrap.innerHTML=localizeMarkupLiteral('<div class="dashboard-empty-state"><div class="dashboard-empty-icon">◷</div><strong>Timeline vuota</strong><p>I file importati appariranno qui in ordine cronologico.</p></div>');
     return;
   }
   wrap.innerHTML=rows.map(rec=>`<div class="timeline-row">
-    <div class="timeline-date">${rec.createdAt?new Date(rec.createdAt).toLocaleDateString():'—'}</div>
+    <div class="timeline-date">${rec.createdAt?new Date(rec.createdAt).toLocaleDateString(localeCode()):'—'}</div>
     <div class="timeline-dot"></div>
     <div class="timeline-main"><strong>${escapeProfileHtml(rec.name||'File')}</strong><span>${escapeProfileHtml(rec.app||'')}</span></div>
   </div>`).join('');
@@ -5080,8 +5116,8 @@ async function refreshHomeDashboard(){
 
   if(!filtered.length){
     wrap.innerHTML=`<div class="viewer-home-empty">
-      <strong>${q?'Nessun risultato':'Il tuo archivio è vuoto'}</strong>
-      <span>${q?'Prova con un altro termine.':'Importa un file AutoBit, ImmoBit o ScentWeave.'}</span>
+      <strong>${trText(q?'Nessun risultato':'Il tuo archivio è vuoto')}</strong>
+      <span>${trText(q?'Prova con un altro termine.':'Importa un file AutoBit, ImmoBit o ScentWeave.')}</span>
     </div>`;
     return;
   }
@@ -5094,7 +5130,7 @@ async function refreshHomeDashboard(){
     card.innerHTML=`<div class="viewer-file-thumb">${appEmoji(rec.app)}</div>
       <div class="viewer-file-body">
         <div class="viewer-file-name">${escapeProfileHtml(rec.name||'File')}</div>
-        <div class="viewer-file-meta">${escapeProfileHtml((rec.app||'').replace(/^./,c=>c.toUpperCase()))} · ${rec.createdAt?new Date(rec.createdAt).toLocaleDateString():'locale'}</div>
+        <div class="viewer-file-meta">${escapeProfileHtml((rec.app||'').replace(/^./,c=>c.toUpperCase()))} · ${rec.createdAt?new Date(rec.createdAt).toLocaleDateString(localeCode()):trText('locale')}</div>
       </div>`;
     card.onclick=()=>openStoredRecordFromDashboard(rec.id);
     wrap.appendChild(card);
@@ -5114,7 +5150,7 @@ async function openStoredRecordFromDashboard(id){
     loadData(data);
   }catch(err){
     console.error(err);
-    alert('Impossibile aprire il file archiviato.');
+    alert(trText('Impossibile aprire il file archiviato.'));
   }
 }
 
@@ -5142,12 +5178,12 @@ document.getElementById('viewerHomeSearch')?.addEventListener('input',refreshHom
 
 initProfileSystem().catch(err=>{
   console.error('Viewer profile init failed',err);
-  alert('Impossibile inizializzare i profili locali del Viewer.');
+  alert(trText('Impossibile inizializzare i profili locali del Viewer.'));
 });
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js?v=9').catch(()=>{});
+    navigator.serviceWorker.register('./service-worker.js?v=12').catch(()=>{});
   });
 }
 </script>
